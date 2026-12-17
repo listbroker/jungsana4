@@ -1,0 +1,2057 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>정산A4 | 무료 법인카드·경비 정산 내역서 생성기 (외부 전송 0 Byte)</title>
+  <meta name="description" content="한국 사무직을 위한 무료 법인카드·개인경비 정산 내역서 생성기 정산A4. 외부 서버 전송 0 Byte 브라우저 로컬 처리, 무료 한글 OCR 보조, 영수증 2x2·2x3 증빙철 A4 다중 페이지 인쇄/PDF 출력을 지원합니다." />
+  <meta name="keywords" content="법인카드 정산, 경비 정산서 양식, 지출결의서, 영수증 증빙철, 무료 한글 OCR, A4 인쇄, 정산A4, 사무직 정산 도구" />
+  <link rel="canonical" href="https://jungsana4.com/" />
+  <meta name="robots" content="index, follow" />
+
+  <!-- Open Graph -->
+  <meta property="og:title" content="정산A4 | 무료 법인카드·경비 정산 내역서 생성기" />
+  <meta property="og:description" content="외부 서버 전송 0 Byte! 브라우저 로컬 처리, 무료 한글 OCR 보조, A4 인쇄/PDF 다중 페이지 영수증 증빙철 자동 생성." />
+  <meta property="og:url" content="https://jungsana4.com/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="정산A4" />
+  <meta property="og:locale" content="ko_KR" />
+
+  <!-- Fonts & Tailwind CSS -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans KR"', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              900: '#0f172a',
+              800: '#1e3a8a',
+              700: '#1d4ed8',
+              600: '#334155',
+              100: '#e2e8f0',
+              50: '#f8fafc',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      color-scheme: light;
+    }
+    html, body {
+      background-color: #f8fafc;
+      color: #0f172a;
+      font-family: "Noto Sans KR", system-ui, -apple-system, sans-serif;
+      scroll-behavior: smooth;
+    }
+
+    /* OCR 자동 입력 필드 하이라이트 */
+    .ocr-highlight {
+      background-color: #fef3c7 !important;
+      border-color: #f59e0b !important;
+      box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.2);
+    }
+
+    /* AdSense 대응 슬롯 (CLS 방지용 최소 높이 확보) */
+    .ad-slot {
+      min-height: 90px;
+      border: 1px dashed #cbd5e1;
+      background-color: #f1f5f9;
+      border-radius: 0.75rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #64748b;
+      font-size: 0.8125rem;
+      text-align: center;
+      padding: 0.75rem;
+    }
+
+    /* 스크롤바 다듬기 */
+    .custom-scroll::-webkit-scrollbar {
+      height: 8px;
+      width: 8px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: #f1f5f9;
+      border-radius: 999px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 999px;
+    }
+
+    /* A4 미리보기 시트 (화면용) */
+    .a4-sheet {
+      background: #ffffff;
+      width: 100%;
+      max-width: 210mm;
+      margin: 0 auto 1.5rem auto;
+      padding: 12mm;
+      border: 1px solid #cbd5e1;
+      box-shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+      border-radius: 4px;
+      color: #0f172a;
+    }
+    .a4-grayscale {
+      filter: grayscale(100%) contrast(1.08);
+    }
+
+    /* 인쇄 표 스타일 */
+    .print-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11px;
+    }
+    .print-table th,
+    .print-table td {
+      border: 1px solid #334155;
+      padding: 5px 6px;
+      vertical-align: middle;
+    }
+    .print-table th {
+      background-color: #f1f5f9;
+      font-weight: 700;
+      text-align: center;
+      color: #0f172a;
+    }
+    .print-table thead {
+      display: table-header-group;
+    }
+    .print-table tr {
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    /* 영수증 증빙철 그리드 */
+    .receipt-grid-2x2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .receipt-grid-2x3 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .receipt-card {
+      border: 1px solid #334155;
+      border-radius: 4px;
+      padding: 6px;
+      display: flex;
+      flex-direction: column;
+      background: #ffffff;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    .receipt-card-2x2 .receipt-img-wrap {
+      height: 98mm;
+    }
+    .receipt-card-2x3 .receipt-img-wrap {
+      height: 62mm;
+    }
+    .receipt-img-wrap {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      overflow: hidden;
+      margin-top: 4px;
+    }
+    .receipt-img-wrap img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+    }
+
+    /* 다중 페이지 인쇄 CSS 최적화 */
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 12mm;
+      }
+      html, body {
+        background: #ffffff !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      #view-tool {
+        display: block !important;
+      }
+      #step3-preview-wrapper {
+        display: block !important;
+        border: none !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        background: #ffffff !important;
+      }
+      .a4-sheet {
+        max-width: none !important;
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        border: none !important;
+        box-shadow: none !important;
+        border-radius: 0 !important;
+      }
+      .print-page-break {
+        page-break-before: always !important;
+        break-before: page !important;
+      }
+      .print-table th {
+        background-color: #f1f5f9 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .receipt-card {
+        break-inside: avoid !important;
+        page-break-inside: avoid !important;
+      }
+      .print-table tr {
+        break-inside: avoid !important;
+        page-break-inside: avoid !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- 상단 고정 내비게이션 -->
+  <header class="no-print sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-wrap items-center justify-between gap-3 py-3">
+        <!-- 로고 -->
+        <button type="button" onclick="switchTab('tool')" class="flex items-center gap-2.5 text-left group focus:outline-none">
+          <span class="w-9 h-9 rounded-lg bg-blue-900 text-white font-extrabold text-sm flex items-center justify-center shadow-sm group-hover:bg-blue-800 transition">A4</span>
+          <div>
+            <div class="font-extrabold text-lg leading-tight text-slate-900 tracking-tight">정산A4</div>
+            <div class="text-[11px] text-slate-500 font-medium">법인카드·경비 정산서 생성기</div>
+          </div>
+        </button>
+
+        <!-- 자동 저장 상태 & 모바일 메뉴 토글 -->
+        <div class="flex items-center gap-2 sm:order-3">
+          <span id="autosave-status" class="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-full">
+            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+            자동 저장 준비
+          </span>
+        </div>
+
+        <!-- 탭 내비게이션 -->
+        <nav aria-label="주요 메뉴" class="w-full sm:w-auto sm:order-2 overflow-x-auto custom-scroll pb-1 sm:pb-0">
+          <div class="flex items-center gap-1 min-w-max">
+            <button type="button" data-tab="tool" onclick="switchTab('tool')" class="nav-tab px-3 py-2 rounded-lg text-sm font-semibold transition bg-blue-900 text-white">1. 정산서 작성</button>
+            <button type="button" data-tab="guide" onclick="switchTab('guide')" class="nav-tab px-3 py-2 rounded-lg text-sm font-semibold transition text-slate-600 hover:bg-slate-100">2. 이용방법·비목 가이드</button>
+            <button type="button" data-tab="about" onclick="switchTab('about')" class="nav-tab px-3 py-2 rounded-lg text-sm font-semibold transition text-slate-600 hover:bg-slate-100">3. 서비스 소개</button>
+            <button type="button" data-tab="privacy" onclick="switchTab('privacy')" class="nav-tab px-3 py-2 rounded-lg text-sm font-semibold transition text-slate-600 hover:bg-slate-100">4. 개인정보처리방침</button>
+            <button type="button" data-tab="contact" onclick="switchTab('contact')" class="nav-tab px-3 py-2 rounded-lg text-sm font-semibold transition text-slate-600 hover:bg-slate-100">5. 문의·운영 안내</button>
+          </div>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <!-- 상단 보안·속도 안내 배너 -->
+  <div class="no-print bg-slate-900 text-slate-100 border-b border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex items-start sm:items-center gap-2.5 text-xs sm:text-[13px] leading-relaxed">
+      <span class="shrink-0 inline-flex items-center gap-1 bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 font-bold px-2 py-0.5 rounded-md mt-0.5 sm:mt-0">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+        외부 서버 전송 0 Byte
+      </span>
+      <p class="text-slate-200">
+        <strong class="text-white">외부 서버 전송 0 Byte · 브라우저 내 처리</strong> — 입력하신 지출 내역과 영수증 사진은 서버로 업로드하거나 저장하지 않으며, 현재 사용 중인 기기의 브라우저 안에서만 빠르게 처리됩니다. 단, 브라우저 캐시·저장소 데이터를 지우면 자동 저장된 내역도 함께 삭제될 수 있으니 중요한 정산서는 PDF 또는 인쇄물로 별도 보관해 주세요.
+      </p>
+    </div>
+  </div>
+
+  <!-- 메인 콘텐츠 영역 -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+    <!-- =========================================================
+         VIEW 1: 메인 정산서 작성 도구
+         ========================================================= -->
+    <section id="view-tool" class="tab-view space-y-6">
+
+      <!-- 3단계 작업 흐름 표시 -->
+      <div class="no-print grid grid-cols-1 md:grid-cols-3 gap-3">
+        <a href="#step-1" class="bg-white border border-slate-200 rounded-xl p-3.5 flex items-center gap-3 hover:border-blue-400 transition shadow-sm">
+          <span class="w-8 h-8 rounded-full bg-blue-900 text-white font-bold text-sm flex items-center justify-center shrink-0">1</span>
+          <div>
+            <div class="text-xs font-semibold text-blue-900">STEP 1</div>
+            <div class="text-sm font-bold text-slate-800">기본정보 · 영수증 올리기</div>
+          </div>
+        </a>
+        <a href="#step-2" class="bg-white border border-slate-200 rounded-xl p-3.5 flex items-center gap-3 hover:border-blue-400 transition shadow-sm">
+          <span class="w-8 h-8 rounded-full bg-slate-700 text-white font-bold text-sm flex items-center justify-center shrink-0">2</span>
+          <div>
+            <div class="text-xs font-semibold text-slate-600">STEP 2</div>
+            <div class="text-sm font-bold text-slate-800">지출 내역 확인 · 수정</div>
+          </div>
+        </a>
+        <a href="#step-3" class="bg-white border border-slate-200 rounded-xl p-3.5 flex items-center gap-3 hover:border-blue-400 transition shadow-sm">
+          <span class="w-8 h-8 rounded-full bg-slate-700 text-white font-bold text-sm flex items-center justify-center shrink-0">3</span>
+          <div>
+            <div class="text-xs font-semibold text-slate-600">STEP 3</div>
+            <div class="text-sm font-bold text-slate-800">A4 미리보기 · 인쇄/PDF 출력</div>
+          </div>
+        </a>
+      </div>
+
+      <!-- STEP 1: 기본정보 & 영수증 업로드/전처리/OCR -->
+      <div id="step-1" class="no-print grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- 문서 기본정보 카드 -->
+        <article class="lg:col-span-7 bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
+          <div class="flex items-center justify-between mb-4">
+            <h1 class="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2">
+              <span class="inline-block w-1.5 h-5 bg-blue-900 rounded-full"></span>
+              문서 기본 정보
+            </h1>
+            <span class="text-xs text-slate-500">A4 정산서 상단에 표시됩니다</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div class="sm:col-span-2">
+              <label for="doc-title" class="block text-xs font-semibold text-slate-700 mb-1">문서 제목</label>
+              <input id="doc-title" type="text" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-800" placeholder="예: 2026년 12월 법인카드 지출 정산서" />
+            </div>
+            <div>
+              <label for="doc-dept" class="block text-xs font-semibold text-slate-700 mb-1">부서명</label>
+              <input id="doc-dept" type="text" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-800" placeholder="예: 경영지원팀" />
+            </div>
+            <div>
+              <label for="doc-author" class="block text-xs font-semibold text-slate-700 mb-1">작성자</label>
+              <input id="doc-author" type="text" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-800" placeholder="예: 홍길동" />
+            </div>
+            <div>
+              <label for="doc-period" class="block text-xs font-semibold text-slate-700 mb-1">정산 기간</label>
+              <input id="doc-period" type="text" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-800" placeholder="예: 2026-12-01 ~ 2026-12-31" />
+            </div>
+            <div>
+              <label for="doc-card" class="block text-xs font-semibold text-slate-700 mb-1">카드번호 끝 4자리 (선택)</label>
+              <input id="doc-card" type="text" maxlength="4" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-800" placeholder="예: 1234" />
+            </div>
+          </div>
+
+          <div class="mt-4 pt-3.5 border-t border-slate-100">
+            <div class="text-xs font-semibold text-slate-700 mb-2">결재란 표시 항목</div>
+            <div class="flex flex-wrap gap-3 text-sm">
+              <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                <input type="checkbox" id="opt-sign-staff" checked class="rounded text-blue-900 focus:ring-blue-800" />
+                <span>담당</span>
+              </label>
+              <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                <input type="checkbox" id="opt-sign-lead" checked class="rounded text-blue-900 focus:ring-blue-800" />
+                <span>팀장</span>
+              </label>
+              <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                <input type="checkbox" id="opt-sign-head" checked class="rounded text-blue-900 focus:ring-blue-800" />
+                <span>부서장</span>
+              </label>
+              <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                <input type="checkbox" id="opt-sign-ceo" class="rounded text-blue-900 focus:ring-blue-800" />
+                <span>대표</span>
+              </label>
+            </div>
+          </div>
+        </article>
+
+        <!-- 영수증 업로드 & 로컬 전처리 & 무료 OCR 카드 -->
+        <article class="lg:col-span-5 bg-white border border-slate-200 rounded-2xl p-5 shadow-sm flex flex-col">
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2">
+              <span class="inline-block w-1.5 h-5 bg-blue-900 rounded-full"></span>
+              영수증 올리기 · 무료 OCR
+            </h2>
+            <span class="text-[11px] font-semibold text-blue-800 bg-blue-50 px-2 py-0.5 rounded-full">로컬 압축 1400px</span>
+          </div>
+
+          <div id="dropzone" class="flex-1 border-2 border-dashed border-slate-300 hover:border-blue-600 hover:bg-blue-50/40 rounded-xl p-5 text-center transition cursor-pointer flex flex-col items-center justify-center min-h-[145px]">
+            <svg class="w-9 h-9 text-slate-400 mb-2" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"/>
+            </svg>
+            <p class="text-sm font-semibold text-slate-700">영수증 사진을 여기에 끌어다 놓거나 클릭하세요</p>
+            <p class="text-xs text-slate-500 mt-1">다중 선택 가능 · JPG/PNG/WEBP · 브라우저 내 자동 리사이징</p>
+            <input id="receipt-multi-input" type="file" accept="image/*" multiple class="hidden" />
+          </div>
+
+          <div class="mt-3 space-y-2 text-xs text-slate-700">
+            <label class="flex items-center gap-2 cursor-pointer">
+              <input id="opt-img-bw" type="checkbox" class="rounded text-blue-900 focus:ring-blue-800" />
+              <span>업로드 시 <strong>흑백·고대비 보정</strong> 적용 (흐린 영수증 추천)</span>
+            </label>
+            <label class="flex items-center gap-2 cursor-pointer">
+              <input id="opt-auto-ocr" type="checkbox" class="rounded text-blue-900 focus:ring-blue-800" checked />
+              <span>업로드 시 <strong>무료 한글 OCR 자동 실행</strong> (Tesseract.js)</span>
+            </label>
+          </div>
+
+          <!-- OCR 진행 상태 -->
+          <div id="ocr-progress-wrap" class="hidden mt-3 pt-3 border-t border-slate-100">
+            <div class="flex items-center justify-between text-xs mb-1">
+              <span id="ocr-progress-label" class="font-semibold text-blue-900">OCR 준비 중...</span>
+              <span id="ocr-progress-pct" class="font-mono text-slate-600">0%</span>
+            </div>
+            <div class="w-full bg-slate-200 rounded-full h-2 overflow-hidden">
+              <div id="ocr-progress-bar" class="bg-blue-800 h-2 rounded-full transition-all duration-150" style="width: 0%"></div>
+            </div>
+          </div>
+          <p class="text-[11px] text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5 mt-3">
+            ※ OCR 자동 입력 칸은 <span class="font-bold">노란색 하이라이트</span>로 표시됩니다. 제출 전 반드시 영수증 원본과 대조해 주세요.
+          </p>
+        </article>
+      </div>
+
+      <!-- 실시간 집계 대시보드 -->
+      <div class="no-print grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
+          <div class="text-xs font-medium text-slate-500">총 지출 건수</div>
+          <div id="stat-count" class="text-2xl font-extrabold text-slate-900 mt-1">0건</div>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
+          <div class="text-xs font-medium text-slate-500">총 공급가액</div>
+          <div id="stat-supply" class="text-2xl font-extrabold text-slate-800 mt-1">0원</div>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
+          <div class="text-xs font-medium text-slate-500">총 부가세</div>
+          <div id="stat-vat" class="text-2xl font-extrabold text-slate-800 mt-1">0원</div>
+        </div>
+        <div class="bg-blue-900 text-white rounded-xl p-4 shadow-sm">
+          <div class="text-xs font-medium text-blue-200">총 합계금액</div>
+          <div id="stat-total" class="text-2xl font-extrabold mt-1">0원</div>
+        </div>
+      </div>
+
+      <!-- STEP 2: 지출 내역 입력 테이블 -->
+      <article id="step-2" class="no-print bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
+        <div class="p-4 sm:p-5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2">
+              <span class="inline-block w-1.5 h-5 bg-blue-900 rounded-full"></span>
+              지출 내역 확인 · 수정
+            </h2>
+            <p class="text-xs text-slate-500 mt-0.5">합계금액 입력 시 공급가액(÷1.1)·부가세가 자동 계산되며, 면세·간이과세 영수증은 직접 수정할 수 있습니다.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="addEmptyRow()" class="px-3 py-1.5 text-xs sm:text-sm font-semibold rounded-lg bg-blue-900 text-white hover:bg-blue-800 transition">+ 행 추가</button>
+            <button type="button" onclick="addInheritedRow()" class="px-3 py-1.5 text-xs sm:text-sm font-semibold rounded-lg bg-slate-100 text-slate-800 border border-slate-300 hover:bg-slate-200 transition">직전 행 이어받기</button>
+            <button type="button" onclick="fillSampleData()" class="px-3 py-1.5 text-xs sm:text-sm font-semibold rounded-lg bg-slate-100 text-slate-800 border border-slate-300 hover:bg-slate-200 transition">샘플 데이터 채우기</button>
+            <button type="button" onclick="exportCSV()" class="px-3 py-1.5 text-xs sm:text-sm font-semibold rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100 transition">CSV 내보내기</button>
+            <button type="button" onclick="openResetConfirmModal('manual')" class="px-3 py-1.5 text-xs sm:text-sm font-semibold rounded-lg bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 transition">전체 초기화</button>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto custom-scroll">
+          <table class="w-full min-w-[1120px] text-left border-collapse text-xs">
+            <thead>
+              <tr class="bg-slate-50 text-slate-600 border-b border-slate-200 font-semibold">
+                <th class="py-2.5 px-2 text-center w-12">순번</th>
+                <th class="py-2.5 px-2 w-32">일자</th>
+                <th class="py-2.5 px-2 w-40">사용처</th>
+                <th class="py-2.5 px-2 w-28">비목</th>
+                <th class="py-2.5 px-2 w-24">결제수단</th>
+                <th class="py-2.5 px-2 w-28 text-right">합계금액(원)</th>
+                <th class="py-2.5 px-2 w-24 text-right">공급가액</th>
+                <th class="py-2.5 px-2 w-24 text-right">부가세</th>
+                <th class="py-2.5 px-2 w-36">비고</th>
+                <th class="py-2.5 px-2 w-40 text-center">영수증</th>
+                <th class="py-2.5 px-2 w-24 text-center">행 작업</th>
+              </tr>
+            </thead>
+            <tbody id="expense-tbody" class="divide-y divide-slate-200">
+              <!-- JS 렌더링 -->
+            </tbody>
+          </table>
+        </div>
+
+        <!-- 비목별 소계 요약표 -->
+        <div class="p-4 sm:p-5 bg-slate-50 border-t border-slate-200">
+          <div class="text-xs font-bold text-slate-700 mb-2.5">비목별 소계 요약 (실시간)</div>
+          <div id="category-summary-chips" class="flex flex-wrap gap-2 text-xs">
+            <span class="text-slate-400">지출 내역을 입력하면 비목별 소계가 자동으로 표시됩니다.</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- STEP 3: A4 미리보기 & 인쇄/PDF 출력 설정 -->
+      <article id="step-3" class="space-y-4">
+        <div class="no-print bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-sm flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2">
+              <span class="inline-block w-1.5 h-5 bg-blue-900 rounded-full"></span>
+              A4 미리보기 · 인쇄 / PDF 출력
+            </h2>
+            <p class="text-xs text-slate-500 mt-0.5">인쇄 창에서 대상 프린터를 <strong>‘PDF로 저장’</strong>으로 선택하면 다중 페이지 PDF 파일로 내려받을 수 있습니다.</p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3 text-xs sm:text-sm">
+            <div class="flex items-center gap-1.5">
+              <label for="opt-receipt-layout" class="font-semibold text-slate-700">증빙철 배치:</label>
+              <select id="opt-receipt-layout" class="px-2.5 py-1.5 border border-slate-300 rounded-lg bg-white text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-blue-800">
+                <option value="2x2">2×2 (장당 4칸 · 크게 보기)</option>
+                <option value="2x3">2×3 (장당 6칸 · 용지 절약)</option>
+              </select>
+            </div>
+            <label class="inline-flex items-center gap-1.5 cursor-pointer text-slate-700">
+              <input id="opt-include-receipts" type="checkbox" checked class="rounded text-blue-900" />
+              <span>영수증 증빙철 포함</span>
+            </label>
+            <label class="inline-flex items-center gap-1.5 cursor-pointer text-slate-700">
+              <input id="opt-grayscale-preview" type="checkbox" class="rounded text-blue-900" />
+              <span>흑백 인쇄 미리보기</span>
+            </label>
+            <button type="button" onclick="triggerPrint()" class="px-4 py-2 rounded-lg bg-blue-900 hover:bg-blue-800 text-white font-bold shadow-sm transition inline-flex items-center gap-1.5">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 9V2h12v7M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2M6 14h12v8H6v-8z"/></svg>
+              인쇄 / PDF 저장
+            </button>
+          </div>
+        </div>
+
+        <!-- 실제 A4 미리보기 / 인쇄 대상 -->
+        <div id="step3-preview-wrapper" class="bg-slate-200/70 border border-slate-300 rounded-2xl p-4 sm:p-6 overflow-x-auto custom-scroll">
+          <div id="a4-preview-root">
+            <!-- JS 동적 렌더링 -->
+          </div>
+        </div>
+      </article>
+
+      <!-- 애드센스 대응 슬롯 (메인 하단, 조작 방해 없음) -->
+      <div class="no-print ad-slot" aria-label="광고 영역">
+        <div>
+          <div class="font-semibold text-slate-500">광고 영역 (승인 후 코드 삽입)</div>
+          <div class="text-[11px] text-slate-400 mt-0.5">CLS(레이아웃 흔들림) 방지를 위해 최소 높이가 확보된 영역입니다.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         VIEW 2: 이용방법 · 비목/정산 가이드
+         ========================================================= -->
+    <section id="view-guide" class="tab-view hidden space-y-6">
+      <div class="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 shadow-sm space-y-8">
+        <div>
+          <span class="text-xs font-bold text-blue-900 bg-blue-50 border border-blue-200 px-2.5 py-1 rounded-full">실무 가이드</span>
+          <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-3">정산A4 이용방법 · 비목별 정산 가이드</h1>
+          <p class="text-sm text-slate-600 mt-2 leading-relaxed">
+            법인카드·개인경비 정산서를 처음 작성하는 담당자도 실수 없이 깔끔한 A4 증빙 문서를 완성할 수 있도록 3단계 절차와 15개 비목 기준, 부가세·OCR 검수 원칙을 정리했습니다.
+          </p>
+        </div>
+
+        <!-- 광고 슬롯 (가이드 상단) -->
+        <div class="ad-slot" aria-label="광고 영역">
+          광고 영역 (승인 후 코드 삽입) — 가이드 상단 배너 자리
+        </div>
+
+        <!-- 3단계 이용방법 -->
+        <div>
+          <h2 class="text-lg font-bold text-slate-900 mb-3">1. 정산A4 3단계 사용법</h2>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="font-bold text-blue-900 mb-1">STEP 1. 기본정보 · 영수증 올리기</div>
+              <p class="text-slate-600 leading-relaxed">문서 제목, 부서명, 작성자, 정산 기간, 결재란 항목을 입력하고 영수증 사진을 한 번에 드래그 앤 드롭합니다. 브라우저 안에서 긴 변 1,400px(JPEG 품질 0.82)로 자동 압축됩니다.</p>
+            </div>
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="font-bold text-blue-900 mb-1">STEP 2. 지출 내역 확인 · 수정</div>
+              <p class="text-slate-600 leading-relaxed">무료 한글 OCR로 자동 입력된 노란색 하이라이트 칸을 원본 영수증과 대조해 수정합니다. 합계금액만 넣어도 공급가액(÷1.1)과 부가세가 자동 계산됩니다.</p>
+            </div>
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="font-bold text-blue-900 mb-1">STEP 3. A4 미리보기 · 인쇄/PDF 저장</div>
+              <p class="text-slate-600 leading-relaxed">영수증 증빙철을 2×2(크게 보기) 또는 2×3(용지 절약)으로 고른 뒤 ‘인쇄 / PDF 저장’을 눌러 PDF로 내려받거나 바로 출력합니다.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- OCR 검수 & 부가세 원칙 -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="p-5 rounded-xl bg-amber-50 border border-amber-200">
+            <h3 class="font-bold text-amber-900 mb-2">OCR 검수 필수 원칙</h3>
+            <p class="text-sm text-amber-900/90 leading-relaxed">
+              영수증은 구겨짐·빛 반사·저화질 열전사 인쇄 특성 때문에 OCR(광학 문자 인식)이 날짜나 숫자(예: 0과 8, 1과 7)를 잘못 읽을 수 있습니다. <strong>노란색 하이라이트 표시된 칸은 반드시 눈으로 원본 영수증과 대조</strong>하고 수정해 주세요. 사용자가 직접 수정하면 하이라이트가 자동으로 해제됩니다.
+            </p>
+          </div>
+          <div class="p-5 rounded-xl bg-blue-50 border border-blue-200">
+            <h3 class="font-bold text-blue-900 mb-2">공급가액 · 부가세 확인 기준</h3>
+            <p class="text-sm text-blue-900/90 leading-relaxed">
+              정산A4는 일반과세자 기준(합계 ÷ 1.1)으로 공급가액과 부가세를 자동 계산합니다. 다만 <strong>간이과세자 영수증, 면세 품목(도서·농산물·대중교통 등), 봉사료 포함 영수증</strong>은 실제 세액이 다르므로 영수증에 인쇄된 금액을 보고 공급가액·부가세 칸을 직접 수정하세요.
+            </p>
+          </div>
+        </div>
+
+        <!-- 15개 비목별 가이드 표 -->
+        <div>
+          <h2 class="text-lg font-bold text-slate-900 mb-3">2. 15개 비목별 인정 범위 및 실무 주의사항</h2>
+          <div class="overflow-x-auto custom-scroll border border-slate-200 rounded-xl">
+            <table class="w-full min-w-[680px] text-left text-xs sm:text-sm border-collapse">
+              <thead class="bg-slate-100 text-slate-800">
+                <tr>
+                  <th class="p-3 border-b border-slate-200 w-32">비목</th>
+                  <th class="p-3 border-b border-slate-200">주요 인정 범위</th>
+                  <th class="p-3 border-b border-slate-200">정산 실무 주의사항</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200 text-slate-700">
+                <tr><td class="p-2.5 font-semibold">식대</td><td class="p-2.5">업무 중 식사, 야근 식대, 팀 회식 일부</td><td class="p-2.5">동석자 명단·업무 사유를 비고에 기재 권장</td></tr>
+                <tr><td class="p-2.5 font-semibold">주유비</td><td class="p-2.5">법인차량·업무용 차량 유류대</td><td class="p-2.5">차량번호 또는 이동 목적 비고 기재</td></tr>
+                <tr><td class="p-2.5 font-semibold">주차비</td><td class="p-2.5">외근·출장·방문지 주차 요금</td><td class="p-2.5">시간·방문처 확인 가능한 영수증 첨부</td></tr>
+                <tr><td class="p-2.5 font-semibold">통행료</td><td class="p-2.5">고속도로 하이패스·유료도로 통행료</td><td class="p-2.5">하이패스 영수증 또는 이용내역서 첨부</td></tr>
+                <tr><td class="p-2.5 font-semibold">대중교통비</td><td class="p-2.5">지하철, 시내/시외버스, KTX, 택시</td><td class="p-2.5">출발지·도착지 및 심야 택시 사유 기재</td></tr>
+                <tr><td class="p-2.5 font-semibold">출장비</td><td class="p-2.5">국내외 출장 숙박비·항공료 등</td><td class="p-2.5">출장 품의서·일정표와 연계해 정리</td></tr>
+                <tr><td class="p-2.5 font-semibold">경조사비</td><td class="p-2.5">임직원·거래처 경조사 지원금</td><td class="p-2.5">청첩장·부고장 사본 및 회사 기준 금액 확인</td></tr>
+                <tr><td class="p-2.5 font-semibold">복리후생비</td><td class="p-2.5">간식, 커피, 건강검진, 직원 지원</td><td class="p-2.5">전 직원 공통 혜택 여부 확인</td></tr>
+                <tr><td class="p-2.5 font-semibold">사무용품비</td><td class="p-2.5">복사용지, 필기구, 파일, 토너 등</td><td class="p-2.5">품목 내역이 보이는 거래명세서 함께 보관</td></tr>
+                <tr><td class="p-2.5 font-semibold">소모품비</td><td class="p-2.5">건전지, 멀티탭, 청소용품 등 소액 비품</td><td class="p-2.5">고가 자산(PC 등)은 비품/자산으로 별도 처리</td></tr>
+                <tr><td class="p-2.5 font-semibold">도서·인쇄비</td><td class="p-2.5">업무 도서, 명함, 브로슈어 인쇄</td><td class="p-2.5">도서는 면세 항목이므로 부가세 0원 확인</td></tr>
+                <tr><td class="p-2.5 font-semibold">우편·택배비</td><td class="p-2.5">등기우편, 퀵서비스, 택배 발송료</td><td class="p-2.5">수취인/거래처명과 발송 사유 기록</td></tr>
+                <tr><td class="p-2.5 font-semibold">접대비</td><td class="p-2.5">거래처 식사·선물·경조사 등</td><td class="p-2.5">세법상 한도 및 거래처명·목적 기재 필수</td></tr>
+                <tr><td class="p-2.5 font-semibold">교육·세미나비</td><td class="p-2.5">직무 교육, 컨퍼런스, 자격시험 응시료</td><td class="p-2.5">수료증·참가 확인서 첨부 권장</td></tr>
+                <tr><td class="p-2.5 font-semibold">기타</td><td class="p-2.5">위 비목에 속하지 않는 일반 경비</td><td class="p-2.5">구체적인 사용 내역을 비고란에 상세 기재</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 광고 슬롯 (가이드 중단) -->
+        <div class="ad-slot" aria-label="광고 영역">
+          광고 영역 (승인 후 코드 삽입) — 가이드 중단 배너 자리
+        </div>
+
+        <!-- 다중 페이지 출력 & FAQ -->
+        <div class="space-y-4">
+          <h2 class="text-lg font-bold text-slate-900">3. 다중 페이지 출력 기준 및 자주 묻는 질문(FAQ)</h2>
+          <div class="space-y-2.5 text-sm">
+            <details class="group border border-slate-200 rounded-xl p-4 bg-slate-50 open:bg-white">
+              <summary class="font-bold text-slate-800 cursor-pointer">Q. 영수증이 10장 넘어가면 페이지가 잘리지 않나요?</summary>
+              <p class="text-slate-600 mt-2 leading-relaxed">아니요. 정산A4는 CSS <code>break-inside: avoid</code>와 표 머리글 반복(<code>thead</code>) 규칙이 적용되어 있어, 표 행이나 영수증 카드가 페이지 경계에서 반으로 잘리지 않고 다음 페이지로 깔끔하게 넘어갑니다.</p>
+            </details>
+            <details class="group border border-slate-200 rounded-xl p-4 bg-slate-50 open:bg-white">
+              <summary class="font-bold text-slate-800 cursor-pointer">Q. 오프라인 환경이나 회사 방화벽에서 OCR이 안 되면 어떻게 되나요?</summary>
+              <p class="text-slate-600 mt-2 leading-relaxed">Tesseract.js CDN에 접속할 수 없는 환경에서도 지출 내역 입력, 금액 자동 계산, 영수증 이미지 압축·첨부, 자동 저장, A4 인쇄/PDF 출력 기능은 아무런 중단 없이 정상 작동합니다.</p>
+            </details>
+            <details class="group border border-slate-200 rounded-xl p-4 bg-slate-50 open:bg-white">
+              <summary class="font-bold text-slate-800 cursor-pointer">Q. 다른 PC에서 이어서 작업할 수 있나요?</summary>
+              <p class="text-slate-600 mt-2 leading-relaxed">개인정보와 회사 영수증 보호를 위해 서버에 데이터를 전혀 저장하지 않으므로, 동일 기기·동일 브라우저에서만 자동 저장이 유지됩니다. 기기를 옮겨야 한다면 ‘CSV 내보내기’로 내역을 보관하거나 PDF로 출력해 두세요.</p>
+            </details>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         VIEW 3: 서비스 소개
+         ========================================================= -->
+    <section id="view-about" class="tab-view hidden space-y-6">
+      <div class="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 shadow-sm space-y-6">
+        <div>
+          <span class="text-xs font-bold text-blue-900 bg-blue-50 border border-blue-200 px-2.5 py-1 rounded-full">About</span>
+          <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-3">정산A4 서비스 소개</h1>
+          <p class="text-sm text-slate-600 mt-2 leading-relaxed">
+            매달 반복되는 법인카드·경비 정산과 영수증 풀칠·스캔 작업에 드는 사무직 담당자의 시간을 줄이기 위해 만든 <strong>무료·무가입 로컬 정산서 생성기</strong>입니다.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="p-5 rounded-xl border border-slate-200 bg-slate-50">
+            <div class="text-lg font-extrabold text-blue-900">0 Byte</div>
+            <div class="text-sm font-bold text-slate-900 mt-1">외부 서버 전송 없음</div>
+            <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">지출 내역, 금액, 거래처, 영수증 원본 사진 모두 사용자의 브라우저 내부 메모리와 IndexedDB/localStorage에서만 처리됩니다.</p>
+          </div>
+          <div class="p-5 rounded-xl border border-slate-200 bg-slate-50">
+            <div class="text-lg font-extrabold text-blue-900">100% Free</div>
+            <div class="text-sm font-bold text-slate-900 mt-1">회원가입·결제 없음</div>
+            <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">별도 프로그램 설치나 회원가입 없이 웹사이트에 접속하는 즉시 모든 정산·인쇄·OCR 보조 기능을 무료로 이용할 수 있습니다.</p>
+          </div>
+          <div class="p-5 rounded-xl border border-slate-200 bg-slate-50">
+            <div class="text-lg font-extrabold text-blue-900">Clean Ads</div>
+            <div class="text-sm font-bold text-slate-900 mt-1">작업 방해 없는 광고 원칙</div>
+            <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">운영 유지를 위한 광고를 게재하더라도 입력·출력 조작을 방해하거나 오클릭을 유도하지 않으며, 인쇄물(PDF)에는 절대 광고가 나오지 않습니다.</p>
+          </div>
+        </div>
+
+        <div class="border-t border-slate-200 pt-5 text-sm text-slate-700 leading-relaxed space-y-3">
+          <h2 class="text-lg font-bold text-slate-900">로컬 처리 아키텍처</h2>
+          <p>
+            정산A4(https://jungsana4.com/)는 HTML5 Canvas를 활용해 영수증 사진을 기기 안에서 직접 리사이징·회전·고대비 보정하며, WebAssembly 기반의 오픈소스 <strong>Tesseract.js</strong> 엔진으로 브라우저 내에서 한글/영문 문자를 인식합니다. 따라서 회사 내부 보안 규정상 외부 클라우드 서비스에 영수증을 올릴 수 없는 환경에서도 안심하고 사용할 수 있습니다.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         VIEW 4: 개인정보처리방침
+         ========================================================= -->
+    <section id="view-privacy" class="tab-view hidden space-y-6">
+      <div class="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 shadow-sm space-y-6 text-sm text-slate-700 leading-relaxed">
+        <div>
+          <span class="text-xs font-bold text-blue-900 bg-blue-50 border border-blue-200 px-2.5 py-1 rounded-full">Privacy Policy</span>
+          <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-3">개인정보처리방침</h1>
+          <p class="text-xs text-slate-500 mt-2">시행일: 2026년 12월 17일 · 적용 서비스: 정산A4 (https://jungsana4.com/)</p>
+        </div>
+
+        <div class="space-y-4">
+          <section>
+            <h2 class="text-base font-bold text-slate-900 mb-1.5">1. 수집하는 개인정보 항목 및 외부 서버 전송 여부</h2>
+            <p>정산A4는 회원가입 절차가 없으며, 사용자가 입력한 문서 제목, 부서명, 작성자, 카드번호 끝 4자리, 지출 내역, 영수증 이미지 등 어떠한 데이터도 운영자의 외부 서버로 전송하거나 수집·저장하지 않습니다(<strong>외부 서버 전송 0 Byte</strong>).</p>
+          </section>
+
+          <section>
+            <h2 class="text-base font-bold text-slate-900 mb-1.5">2. 브라우저 로컬 저장소(IndexedDB / localStorage) 이용</h2>
+            <p>작업 도중 실수로 창을 닫거나 새로고침했을 때 내역을 보호하기 위해 사용자 기기 브라우저의 로컬 저장소(IndexedDB, 실패 시 localStorage)에 데이터를 자동 저장합니다. 사용자는 화면 내 ‘전체 초기화’ 버튼을 누르거나 브라우저의 인터넷 사용 기록/사이트 데이터 삭제 기능을 통해 언제든지 즉시 삭제할 수 있습니다.</p>
+          </section>
+
+          <section>
+            <h2 class="text-base font-bold text-slate-900 mb-1.5">3. 쿠키(Cookie) 사용 및 광고 게재 안내</h2>
+            <p>서비스 품질 개선, 방문 통계 분석 및 추후 Google AdSense 등 제3자 광고 게재 시 쿠키가 사용될 수 있습니다. Google을 포함한 제3자 광고 사업자는 쿠키를 사용해 사용자의 이전 웹사이트 방문 기록을 바탕으로 맞춤형 광고를 제공할 수 있습니다.</p>
+            <ul class="list-disc list-inside mt-2 space-y-1 text-slate-600">
+              <li><strong>Chrome:</strong> 설정 → 개인정보 보호 및 보안 → 서드파티 쿠키 차단 또는 사이트 데이터 삭제</li>
+              <li><strong>Edge:</strong> 설정 → 쿠키 및 사이트 권한 → 쿠키 및 사이트 데이터 관리 및 삭제</li>
+              <li><strong>Safari:</strong> 설정 → 개인정보 보호 → 모든 쿠키 차단 또는 웹사이트 데이터 관리</li>
+            </ul>
+          </section>
+
+          <section>
+            <h2 class="text-base font-bold text-slate-900 mb-1.5">4. 방침 변경 안내</h2>
+            <p>법령이나 서비스 정책 변경으로 인해 본 개인정보처리방침이 수정되는 경우, 본 페이지에 변경 내용과 시행일을 지체 없이 공지합니다.</p>
+          </section>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         VIEW 5: 문의 · 운영 안내 & SEO/배포 파일
+         ========================================================= -->
+    <section id="view-contact" class="tab-view hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- 문의/피드백 폼 (로컬 복사/메일 연동) -->
+        <div class="lg:col-span-6 bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-4">
+          <div>
+            <span class="text-xs font-bold text-blue-900 bg-blue-50 border border-blue-200 px-2.5 py-1 rounded-full">Contact</span>
+            <h1 class="text-2xl font-extrabold text-slate-900 mt-3">문의 · 피드백 안내</h1>
+            <p class="text-xs text-slate-500 mt-1">오류 제보나 기능 개선 아이디어가 있다면 아래 양식으로 내용을 작성해 복사하거나 메일 앱으로 보내주세요. (서버 미전송)</p>
+          </div>
+
+          <div class="space-y-3 text-sm">
+            <div>
+              <label for="fb-type" class="block text-xs font-semibold text-slate-700 mb-1">문의 유형</label>
+              <select id="fb-type" class="w-full px-3 py-2 border border-slate-300 rounded-lg bg-white">
+                <option value="기능 개선 제안">기능 개선 제안</option>
+                <option value="오류/버그 제보">오류/버그 제보</option>
+                <option value="광고/제휴 문의">광고/제휴 문의</option>
+                <option value="기타 문의">기타 문의</option>
+              </select>
+            </div>
+            <div>
+              <label for="fb-message" class="block text-xs font-semibold text-slate-700 mb-1">내용</label>
+              <textarea id="fb-message" rows="5" class="w-full px-3 py-2 border border-slate-300 rounded-lg" placeholder="사용 중인 브라우저(예: Chrome), 발생 상황 등을 함께 적어주시면 도움이 됩니다."></textarea>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="copyFeedback()" class="px-4 py-2 rounded-lg bg-blue-900 text-white font-semibold hover:bg-blue-800 transition text-xs sm:text-sm">제보 내용 복사</button>
+              <button type="button" onclick="openMailFeedback()" class="px-4 py-2 rounded-lg bg-slate-100 text-slate-800 border border-slate-300 font-semibold hover:bg-slate-200 transition text-xs sm:text-sm">메일 앱으로 열기</button>
+            </div>
+          </div>
+
+          <div class="pt-4 border-t border-slate-100 text-xs text-slate-500 space-y-1">
+            <p><strong>서비스 도메인:</strong> https://jungsana4.com/</p>
+            <p><strong>운영 이메일:</strong> contact@jungsana4.com (운영 배포 시 실제 메일 주소로 교체 가능)</p>
+          </div>
+        </div>
+
+        <!-- SEO 및 배포용 파일 코드/다운로드 -->
+        <div class="lg:col-span-6 bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-5">
+          <div>
+            <span class="text-xs font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-full">SEO &amp; Deploy</span>
+            <h2 class="text-xl font-extrabold text-slate-900 mt-3">배포용 SEO 파일 (sitemap.xml · robots.txt)</h2>
+            <p class="text-xs text-slate-500 mt-1"><code>https://jungsana4.com/</code> 기준 UTF-8 XML 사이트맵과 robots.txt를 바로 확인·복사·다운로드할 수 있습니다.</p>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="text-xs font-bold text-slate-800">sitemap.xml</span>
+              <div class="flex gap-1.5">
+                <button type="button" onclick="copyTextById('seo-sitemap-code', 'sitemap.xml 코드가 복사되었습니다.')" class="px-2.5 py-1 text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 rounded border border-slate-300">복사</button>
+                <button type="button" onclick="downloadSeoFile('sitemap.xml', document.getElementById('seo-sitemap-code').textContent, 'application/xml')" class="px-2.5 py-1 text-[11px] font-semibold bg-blue-900 hover:bg-blue-800 text-white rounded">다운로드</button>
+              </div>
+            </div>
+            <pre id="seo-sitemap-code" class="bg-slate-900 text-slate-100 text-[11px] p-3 rounded-lg overflow-x-auto custom-scroll leading-relaxed">&lt;?xml version="1.0" encoding="UTF-8"?&gt;
+&lt;urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"&gt;
+  &lt;url&gt;
+    &lt;loc&gt;https://jungsana4.com/&lt;/loc&gt;
+    &lt;lastmod&gt;2026-12-17&lt;/lastmod&gt;
+    &lt;changefreq&gt;weekly&lt;/changefreq&gt;
+    &lt;priority&gt;1.0&lt;/priority&gt;
+  &lt;/url&gt;
+  &lt;url&gt;
+    &lt;loc&gt;https://jungsana4.com/#guide&lt;/loc&gt;
+    &lt;lastmod&gt;2026-12-17&lt;/lastmod&gt;
+    &lt;changefreq&gt;monthly&lt;/changefreq&gt;
+    &lt;priority&gt;0.8&lt;/priority&gt;
+  &lt;/url&gt;
+  &lt;url&gt;
+    &lt;loc&gt;https://jungsana4.com/#about&lt;/loc&gt;
+    &lt;lastmod&gt;2026-12-17&lt;/lastmod&gt;
+    &lt;changefreq&gt;monthly&lt;/changefreq&gt;
+    &lt;priority&gt;0.6&lt;/priority&gt;
+  &lt;/url&gt;
+  &lt;url&gt;
+    &lt;loc&gt;https://jungsana4.com/#privacy&lt;/loc&gt;
+    &lt;lastmod&gt;2026-12-17&lt;/lastmod&gt;
+    &lt;changefreq&gt;yearly&lt;/changefreq&gt;
+    &lt;priority&gt;0.5&lt;/priority&gt;
+  &lt;/url&gt;
+  &lt;url&gt;
+    &lt;loc&gt;https://jungsana4.com/#contact&lt;/loc&gt;
+    &lt;lastmod&gt;2026-12-17&lt;/lastmod&gt;
+    &lt;changefreq&gt;yearly&lt;/changefreq&gt;
+    &lt;priority&gt;0.5&lt;/priority&gt;
+  &lt;/url&gt;
+&lt;/urlset&gt;</pre>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="text-xs font-bold text-slate-800">robots.txt</span>
+              <div class="flex gap-1.5">
+                <button type="button" onclick="copyTextById('seo-robots-code', 'robots.txt 코드가 복사되었습니다.')" class="px-2.5 py-1 text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 rounded border border-slate-300">복사</button>
+                <button type="button" onclick="downloadSeoFile('robots.txt', document.getElementById('seo-robots-code').textContent, 'text/plain')" class="px-2.5 py-1 text-[11px] font-semibold bg-blue-900 hover:bg-blue-800 text-white rounded">다운로드</button>
+              </div>
+            </div>
+            <pre id="seo-robots-code" class="bg-slate-900 text-slate-100 text-[11px] p-3 rounded-lg overflow-x-auto custom-scroll leading-relaxed">User-agent: *
+Allow: /
+
+Sitemap: https://jungsana4.com/sitemap.xml</pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 푸터 -->
+  <footer class="no-print bg-white border-t border-slate-200 mt-10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-slate-500">
+      <div>
+        <div class="font-bold text-slate-800">정산A4 (https://jungsana4.com/)</div>
+        <p class="mt-0.5">외부 서버 전송 0 Byte · 한국 사무직용 무료 법인카드·경비 정산 내역서 생성기</p>
+      </div>
+      <div class="flex flex-wrap gap-3 font-medium">
+        <button type="button" onclick="switchTab('tool')" class="hover:text-blue-900">정산서 작성</button>
+        <button type="button" onclick="switchTab('guide')" class="hover:text-blue-900">이용방법·비목 가이드</button>
+        <button type="button" onclick="switchTab('about')" class="hover:text-blue-900">서비스 소개</button>
+        <button type="button" onclick="switchTab('privacy')" class="hover:text-blue-900">개인정보처리방침</button>
+        <button type="button" onclick="switchTab('contact')" class="hover:text-blue-900">문의·SEO 파일</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- =========================================================
+       MODAL 1: 다운로드(인쇄) 완료 / 전체 초기화 확인 모달
+       ========================================================= -->
+  <div id="reset-modal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 p-4" role="dialog" aria-modal="true" aria-labelledby="reset-modal-title">
+    <div class="bg-white rounded-2xl shadow-xl max-w-md w-full p-6 border border-slate-200">
+      <div class="flex items-center gap-2.5 mb-3">
+        <span class="w-9 h-9 rounded-full bg-blue-50 text-blue-900 flex items-center justify-center font-bold">!</span>
+        <h3 id="reset-modal-title" class="text-lg font-extrabold text-slate-900">파일 다운로드 완료! 내역을 비울까요?</h3>
+      </div>
+      <p id="reset-modal-desc" class="text-sm text-slate-600 leading-relaxed mb-5">
+        파일 다운로드(인쇄) 작업이 실행되었습니다. 작성한 내역을 비울까요? 내려받은 파일이나 PDF의 금액·날짜·영수증 배치가 제대로 출력되었는지 먼저 확인하신 뒤 비우는 것을 권장합니다. '계속 보관하기'를 누르면 현재 내역이 그대로 유지되어 언제든 이어서 수정할 수 있습니다.
+      </p>
+      <div class="flex items-center justify-end gap-2.5">
+        <button type="button" id="btn-keep-data" onclick="closeResetConfirmModal()" class="px-4 py-2 rounded-lg bg-blue-900 hover:bg-blue-800 text-white text-sm font-bold focus:outline-none focus:ring-2 focus:ring-blue-500">
+          계속 보관하기
+        </button>
+        <button type="button" onclick="confirmClearAllData()" class="px-4 py-2 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold focus:outline-none focus:ring-2 focus:ring-rose-400">
+          네, 모두 비우기
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL 2: 영수증 OCR 원문 확인 · 복사 · 이미지 회전 모달
+       ========================================================= -->
+  <div id="receipt-modal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 p-4" role="dialog" aria-modal="true" aria-labelledby="receipt-modal-title">
+    <div class="bg-white rounded-2xl shadow-xl max-w-2xl w-full p-5 sm:p-6 border border-slate-200 max-h-[90vh] flex flex-col">
+      <div class="flex items-center justify-between mb-3">
+        <h3 id="receipt-modal-title" class="text-base sm:text-lg font-extrabold text-slate-900">영수증 미리보기 · OCR 원문</h3>
+        <button type="button" onclick="closeReceiptModal()" class="text-slate-400 hover:text-slate-700 p-1 rounded-lg text-lg leading-none">✕</button>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 overflow-y-auto custom-scroll pr-1">
+        <div class="flex flex-col items-center">
+          <div class="w-full h-64 bg-slate-50 border border-slate-200 rounded-xl flex items-center justify-center overflow-hidden p-2">
+            <img id="modal-receipt-img" src="" alt="영수증 미리보기" class="max-w-full max-h-full object-contain" />
+          </div>
+          <div class="flex flex-wrap gap-2 mt-3">
+            <button type="button" onclick="rotateCurrentModalReceipt()" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-800">90° 회전</button>
+            <button type="button" onclick="runManualOcrOnModal()" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-blue-900 hover:bg-blue-800 text-white">한글 OCR 다시 실행</button>
+          </div>
+        </div>
+        <div class="flex flex-col">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-xs font-bold text-slate-700">OCR 인식 원문</span>
+            <button type="button" onclick="copyTextById('modal-ocr-text', '인식 원문이 복사되었습니다.')" class="px-2.5 py-1 text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 rounded border border-slate-300 text-slate-700">원문 복사</button>
+          </div>
+          <textarea id="modal-ocr-text" readonly rows="10" class="w-full flex-1 p-2.5 text-xs font-mono bg-slate-50 border border-slate-200 rounded-xl resize-none" placeholder="아직 OCR 인식 원문이 없습니다. '한글 OCR 다시 실행' 버튼을 눌러보세요."></textarea>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 토스트 알림 -->
+  <div id="toast-container" class="no-print fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <script>
+    /* =====================================================================
+       전역 상수 & 상태 관리
+       ===================================================================== */
+    const CATEGORIES = [
+      '식대', '주유비', '주차비', '통행료', '대중교통비',
+      '출장비', '경조사비', '복리후생비', '사무용품비', '소모품비',
+      '도서·인쇄비', '우편·택배비', '접대비', '교육·세미나비', '기타'
+    ];
+    const PAYMENT_METHODS = ['법인카드', '개인카드', '현금', '계좌이체', '기타'];
+
+    const TAB_META = {
+      tool: {
+        title: '정산A4 | 무료 법인카드·경비 정산 내역서 생성기 (외부 전송 0 Byte)',
+        desc: '한국 사무직을 위한 무료 법인카드·개인경비 정산 내역서 생성기 정산A4. 외부 서버 전송 0 Byte 브라우저 로컬 처리, 무료 한글 OCR 보조, A4 다중 페이지 인쇄/PDF 출력을 지원합니다.'
+      },
+      guide: {
+        title: '이용방법·비목 가이드 | 정산A4',
+        desc: '3단계 정산서 작성법, 15개 비목별 인정 범위·주의사항, OCR 검수 원칙 및 공급가액·부가세 확인 기준을 안내합니다.'
+      },
+      about: {
+        title: '서비스 소개 | 정산A4',
+        desc: '외부 서버 전송 0 Byte 로컬 처리 아키텍처와 무료 운영·클린 광고 원칙을 소개합니다.'
+      },
+      privacy: {
+        title: '개인정보처리방침 | 정산A4',
+        desc: '정산A4의 무가입·0 Byte 로컬 저장 정책 및 쿠키 차단·삭제 방법을 안내합니다.'
+      },
+      contact: {
+        title: '문의·운영 안내 및 SEO 파일 | 정산A4',
+        desc: '정산A4 피드백·오류 제보 안내와 https://jungsana4.com/ 기준 sitemap.xml, robots.txt 파일을 제공합니다.'
+      }
+    };
+
+    const DB_NAME = 'jungsana4_db';
+    const DB_STORE = 'state_store';
+    const DB_KEY = 'current_workspace';
+    const LS_KEY = 'jungsana4_fallback_state';
+
+    let tesseractLoaded = false;
+    let activeModalRowId = null;
+    let saveTimer = null;
+
+    function createEmptyRow() {
+      const today = new Date().toISOString().slice(0, 10);
+      return {
+        id: 'r_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+        date: today,
+        merchant: '',
+        category: '식대',
+        payment: '법인카드',
+        total: '',
+        supply: '',
+        vat: '',
+        memo: '',
+        receiptImg: '',
+        ocrText: '',
+        ocrFlags: { date: false, merchant: false, total: false }
+      };
+    }
+
+    let state = {
+      doc: {
+        title: '2026년 12월 법인카드 지출 정산서',
+        dept: '',
+        author: '',
+        period: '2026-12-01 ~ 2026-12-31',
+        cardLast4: '',
+        signStaff: true,
+        signLead: true,
+        signHead: true,
+        signCeo: false
+      },
+      options: {
+        receiptLayout: '2x2',
+        includeReceipts: true,
+        grayscalePreview: false
+      },
+      rows: [createEmptyRow()]
+    };
+
+    /* =====================================================================
+       유틸리티 함수
+       ===================================================================== */
+    function formatWon(num) {
+      const n = Number(num) || 0;
+      return n.toLocaleString('ko-KR') + '원';
+    }
+    function formatNum(num) {
+      if (num === '' || num === null || num === undefined) return '';
+      const n = Number(num);
+      return isNaN(n) ? '' : n.toLocaleString('ko-KR');
+    }
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+    function pad2(n) {
+      return String(n).padStart(2, '0');
+    }
+    function showToast(msg, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const colorMap = {
+        info: 'bg-slate-900 text-white border-slate-700',
+        success: 'bg-emerald-700 text-white border-emerald-600',
+        warn: 'bg-amber-600 text-white border-amber-500',
+        error: 'bg-rose-700 text-white border-rose-600'
+      };
+      el.className = `pointer-events-auto text-xs sm:text-sm font-medium px-4 py-2.5 rounded-xl border shadow-lg transition-all duration-300 ${colorMap[type] || colorMap.info}`;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        setTimeout(() => el.remove(), 300);
+      }, 3200);
+    }
+
+    function copyTextFallback(text, successMsg) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(successMsg || '복사되었습니다.', 'success');
+      } catch (e) {
+        showToast('복사에 실패했습니다. 직접 선택해 복사해 주세요.', 'error');
+      } finally {
+        ta.remove();
+      }
+    }
+    function copyTextById(id, msg) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const text = el.tagName === 'TEXTAREA' || el.tagName === 'INPUT' ? el.value : el.textContent;
+      copyTextFallback(text, msg);
+    }
+
+    /* =====================================================================
+       탭 전환 & SEO 동적 업데이트
+       ===================================================================== */
+    function switchTab(tabKey) {
+      if (!TAB_META[tabKey]) tabKey = 'tool';
+      document.querySelectorAll('.tab-view').forEach(sec => sec.classList.add('hidden'));
+      const target = document.getElementById('view-' + tabKey);
+      if (target) target.classList.remove('hidden');
+
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        if (btn.dataset.tab === tabKey) {
+          btn.className = 'nav-tab px-3 py-2 rounded-lg text-sm font-semibold transition bg-blue-900 text-white';
+        } else {
+          btn.className = 'nav-tab px-3 py-2 rounded-lg text-sm font-semibold transition text-slate-600 hover:bg-slate-100';
+        }
+      });
+
+      document.title = TAB_META[tabKey].title;
+      const metaDesc = document.querySelector('meta[name="description"]');
+      if (metaDesc) metaDesc.setAttribute('content', TAB_META[tabKey].desc);
+
+      if (tabKey === 'tool') renderAll();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    /* =====================================================================
+       IndexedDB + localStorage 자동 저장/복구
+       ===================================================================== */
+    function openDB() {
+      return new Promise((resolve, reject) => {
+        if (!window.indexedDB) return reject(new Error('IndexedDB not supported'));
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(DB_STORE)) {
+            db.createObjectStore(DB_STORE);
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    function scheduleSave() {
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(saveStateNow, 300);
+    }
+
+    async function saveStateNow() {
+      const timeStr = new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      const badge = document.getElementById('autosave-status');
+      try {
+        const db = await openDB();
+        await new Promise((resolve, reject) => {
+          const tx = db.transaction(DB_STORE, 'readwrite');
+          tx.objectStore(DB_STORE).put(state, DB_KEY);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+        if (badge) badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500"></span>자동 저장됨 (${timeStr})`;
+      } catch (e) {
+        try {
+          localStorage.setItem(LS_KEY, JSON.stringify(state));
+          if (badge) badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-500"></span>로컬 저장됨 (${timeStr})`;
+        } catch (err) {
+          if (badge) badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-rose-500"></span>저장 용량 부족`;
+        }
+      }
+    }
+
+    async function loadState() {
+      try {
+        const db = await openDB();
+        const saved = await new Promise((resolve, reject) => {
+          const tx = db.transaction(DB_STORE, 'readonly');
+          const req = tx.objectStore(DB_STORE).get(DB_KEY);
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error);
+        });
+        if (saved && Array.isArray(saved.rows)) {
+          state = saved;
+          return;
+        }
+      } catch (e) {
+        // IndexedDB 실패 시 localStorage 폴백
+      }
+      try {
+        const ls = localStorage.getItem(LS_KEY);
+        if (ls) {
+          const parsed = JSON.parse(ls);
+          if (parsed && Array.isArray(parsed.rows)) state = parsed;
+        }
+      } catch (e) {
+        // 무시
+      }
+    }
+
+    async function clearStoredState() {
+      try {
+        const db = await openDB();
+        await new Promise((resolve) => {
+          const tx = db.transaction(DB_STORE, 'readwrite');
+          tx.objectStore(DB_STORE).delete(DB_KEY);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => resolve();
+        });
+      } catch (e) { /* ignore */ }
+      try { localStorage.removeItem(LS_KEY); } catch (e) { /* ignore */ }
+    }
+
+    /* =====================================================================
+       문서 기본정보 & 옵션 바인딩
+       ===================================================================== */
+    function syncInputsFromState() {
+      document.getElementById('doc-title').value = state.doc.title || '';
+      document.getElementById('doc-dept').value = state.doc.dept || '';
+      document.getElementById('doc-author').value = state.doc.author || '';
+      document.getElementById('doc-period').value = state.doc.period || '';
+      document.getElementById('doc-card').value = state.doc.cardLast4 || '';
+      document.getElementById('opt-sign-staff').checked = !!state.doc.signStaff;
+      document.getElementById('opt-sign-lead').checked = !!state.doc.signLead;
+      document.getElementById('opt-sign-head').checked = !!state.doc.signHead;
+      document.getElementById('opt-sign-ceo').checked = !!state.doc.signCeo;
+      document.getElementById('opt-receipt-layout').value = state.options.receiptLayout || '2x2';
+      document.getElementById('opt-include-receipts').checked = state.options.includeReceipts !== false;
+      document.getElementById('opt-grayscale-preview').checked = !!state.options.grayscalePreview;
+    }
+
+    function bindStaticInputs() {
+      const map = [
+        ['doc-title', 'input', (v) => state.doc.title = v],
+        ['doc-dept', 'input', (v) => state.doc.dept = v],
+        ['doc-author', 'input', (v) => state.doc.author = v],
+        ['doc-period', 'input', (v) => state.doc.period = v],
+        ['doc-card', 'input', (v) => state.doc.cardLast4 = v]
+      ];
+      map.forEach(([id, evt, fn]) => {
+        document.getElementById(id).addEventListener(evt, (e) => {
+          fn(e.target.value);
+          renderPreviewAndStats();
+          scheduleSave();
+        });
+      });
+
+      const chkMap = [
+        ['opt-sign-staff', 'signStaff'],
+        ['opt-sign-lead', 'signLead'],
+        ['opt-sign-head', 'signHead'],
+        ['opt-sign-ceo', 'signCeo']
+      ];
+      chkMap.forEach(([id, key]) => {
+        document.getElementById(id).addEventListener('change', (e) => {
+          state.doc[key] = e.target.checked;
+          renderPreviewAndStats();
+          scheduleSave();
+        });
+      });
+
+      document.getElementById('opt-receipt-layout').addEventListener('change', (e) => {
+        state.options.receiptLayout = e.target.value;
+        renderPreviewAndStats();
+        scheduleSave();
+      });
+      document.getElementById('opt-include-receipts').addEventListener('change', (e) => {
+        state.options.includeReceipts = e.target.checked;
+        renderPreviewAndStats();
+        scheduleSave();
+      });
+      document.getElementById('opt-grayscale-preview').addEventListener('change', (e) => {
+        state.options.grayscalePreview = e.target.checked;
+        renderPreviewAndStats();
+        scheduleSave();
+      });
+    }
+
+    /* =====================================================================
+       지출 내역 행 조작
+       ===================================================================== */
+    function addEmptyRow() {
+      state.rows.push(createEmptyRow());
+      renderAll();
+      scheduleSave();
+    }
+
+    function addInheritedRow() {
+      if (state.rows.length === 0) return addEmptyRow();
+      const prev = state.rows[state.rows.length - 1];
+      const next = createEmptyRow();
+      next.date = prev.date;
+      next.category = prev.category;
+      next.payment = prev.payment;
+      next.memo = prev.memo;
+      state.rows.push(next);
+      renderAll();
+      scheduleSave();
+      showToast('직전 행의 일자·비목·결제수단·비고를 이어받았습니다.', 'info');
+    }
+
+    function duplicateRow(rowId) {
+      const idx = state.rows.findIndex(r => r.id === rowId);
+      if (idx === -1) return;
+      const src = state.rows[idx];
+      const copy = {
+        ...src,
+        id: 'r_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+        ocrFlags: { ...src.ocrFlags }
+      };
+      state.rows.splice(idx + 1, 0, copy);
+      renderAll();
+      scheduleSave();
+    }
+
+    function deleteRow(rowId) {
+      if (state.rows.length === 1) {
+        state.rows = [createEmptyRow()];
+      } else {
+        state.rows = state.rows.filter(r => r.id !== rowId);
+      }
+      renderAll();
+      scheduleSave();
+    }
+
+    function updateRowField(rowId, field, value, inputEl) {
+      const row = state.rows.find(r => r.id === rowId);
+      if (!row) return;
+
+      if (field === 'total') {
+        const num = value === '' ? '' : Math.max(0, Number(value) || 0);
+        row.total = num;
+        if (num === '') {
+          row.supply = '';
+          row.vat = '';
+        } else {
+          const supply = Math.round(num / 1.1);
+          const vat = num - supply;
+          row.supply = supply;
+          row.vat = vat;
+        }
+        if (row.ocrFlags && row.ocrFlags.total) row.ocrFlags.total = false;
+        // 공급가액·부가세 input 즉시 갱신 (포커스 유지)
+        const tr = inputEl.closest('tr');
+        if (tr) {
+          const supplyEl = tr.querySelector('input[data-field="supply"]');
+          const vatEl = tr.querySelector('input[data-field="vat"]');
+          if (supplyEl) supplyEl.value = row.supply;
+          if (vatEl) vatEl.value = row.vat;
+        }
+        inputEl.classList.remove('ocr-highlight');
+      } else if (field === 'supply' || field === 'vat') {
+        row[field] = value === '' ? '' : Math.max(0, Number(value) || 0);
+      } else {
+        row[field] = value;
+        if (row.ocrFlags && row.ocrFlags[field]) {
+          row.ocrFlags[field] = false;
+          if (inputEl) inputEl.classList.remove('ocr-highlight');
+        }
+      }
+
+      renderPreviewAndStats();
+      scheduleSave();
+    }
+
+    function fillSampleData() {
+      state.doc.title = '2026년 12월 법인카드 지출 정산서';
+      state.doc.dept = '경영지원팀';
+      state.doc.author = '김민수';
+      state.doc.period = '2026-12-01 ~ 2026-12-17';
+      state.doc.cardLast4 = '4821';
+      state.rows = [
+        {
+          id: 's1', date: '2026-12-03', merchant: '김밥천국 역삼점', category: '식대',
+          payment: '법인카드', total: 22000, supply: 20000, vat: 2000, memo: '야근 식대 (2인)',
+          receiptImg: '', ocrText: '', ocrFlags: {}
+        },
+        {
+          id: 's2', date: '2026-12-06', merchant: 'SK에너지 서울주유소', category: '주유비',
+          payment: '법인카드', total: 66000, supply: 60000, vat: 6000, memo: '업무용 차량 12허3456',
+          receiptImg: '', ocrText: '', ocrFlags: {}
+        },
+        {
+          id: 's3', date: '2026-12-10', merchant: '코레일 (KTX)', category: '대중교통비',
+          payment: '법인카드', total: 59800, supply: 59800, vat: 0, memo: '대전 출장 왕복 (면세)',
+          receiptImg: '', ocrText: '', ocrFlags: {}
+        },
+        {
+          id: 's4', date: '2026-12-14', merchant: '오피스디포 강남점', category: '사무용품비',
+          payment: '법인카드', total: 33000, supply: 30000, vat: 3000, memo: 'A4 복사용지 1박스',
+          receiptImg: '', ocrText: '', ocrFlags: {}
+        }
+      ];
+      syncInputsFromState();
+      renderAll();
+      scheduleSave();
+      showToast('샘플 정산 내역 4건이 채워졌습니다.', 'success');
+    }
+
+    function exportCSV() {
+      const headers = ['순번', '일자', '사용처', '비목', '결제수단', '공급가액', '부가세', '합계금액', '비고'];
+      const lines = [headers.join(',')];
+      state.rows.forEach((r, idx) => {
+        const vals = [
+          '#' + pad2(idx + 1),
+          r.date || '',
+          `"${String(r.merchant || '').replace(/"/g, '""')}"`,
+          r.category || '',
+          r.payment || '',
+          r.supply || 0,
+          r.vat || 0,
+          r.total || 0,
+          `"${String(r.memo || '').replace(/"/g, '""')}"`
+        ];
+        lines.push(vals.join(','));
+      });
+      const bom = '\uFEFF';
+      const blob = new Blob([bom + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `정산A4_지출내역_${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast('CSV 파일이 다운로드되었습니다.', 'success');
+    }
+
+    /* =====================================================================
+       이미지 전처리 (Canvas 리사이징 1400px, JPEG 0.82, 회전, 흑백/고대비)
+       ===================================================================== */
+    function processImageFile(file, applyBW = false) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            const MAX_DIM = 1400;
+            let w = img.width;
+            let h = img.height;
+            if (w > MAX_DIM || h > MAX_DIM) {
+              if (w >= h) {
+                h = Math.round((h * MAX_DIM) / w);
+                w = MAX_DIM;
+              } else {
+                w = Math.round((w * MAX_DIM) / h);
+                h = MAX_DIM;
+              }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, w, h);
+            ctx.drawImage(img, 0, 0, w, h);
+
+            if (applyBW) {
+              const imgData = ctx.getImageData(0, 0, w, h);
+              const d = imgData.data;
+              const contrast = 1.35;
+              for (let i = 0; i < d.length; i += 4) {
+                let gray = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+                gray = Math.max(0, Math.min(255, (gray - 128) * contrast + 128));
+                d[i] = d[i + 1] = d[i + 2] = gray;
+              }
+              ctx.putImageData(imgData, 0, 0);
+            }
+            resolve(canvas.toDataURL('image/jpeg', 0.82));
+          };
+          img.onerror = () => reject(new Error('이미지 로드 실패'));
+          img.src = e.target.result;
+        };
+        reader.onerror = () => reject(new Error('파일 읽기 실패'));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function rotateDataUrl90(dataUrl) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          canvas.width = img.height;
+          canvas.height = img.width;
+          const ctx = canvas.getContext('2d');
+          ctx.translate(canvas.width / 2, canvas.height / 2);
+          ctx.rotate(Math.PI / 2);
+          ctx.drawImage(img, -img.width / 2, -img.height / 2);
+          resolve(canvas.toDataURL('image/jpeg', 0.82));
+        };
+        img.onerror = reject;
+        img.src = dataUrl;
+      });
+    }
+
+    /* =====================================================================
+       무료 한글 OCR (Tesseract.js 동적 로드 & 안전 폴백)
+       ===================================================================== */
+    function loadTesseractScript() {
+      return new Promise((resolve, reject) => {
+        if (window.Tesseract && tesseractLoaded) return resolve(window.Tesseract);
+        const existing = document.querySelector('script[data-tesseract]');
+        if (existing) {
+          existing.addEventListener('load', () => { tesseractLoaded = true; resolve(window.Tesseract); });
+          existing.addEventListener('error', () => reject(new Error('Tesseract CDN 로드 실패')));
+          return;
+        }
+        const script = document.createElement('script');
+        script.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
+        script.async = true;
+        script.setAttribute('data-tesseract', '1');
+        script.onload = () => {
+          tesseractLoaded = true;
+          resolve(window.Tesseract);
+        };
+        script.onerror = () => reject(new Error('Tesseract CDN 접속 불가'));
+        document.head.appendChild(script);
+      });
+    }
+
+    function parseOcrText(text) {
+      const result = { date: '', merchant: '', total: '' };
+      if (!text) return result;
+
+      // 날짜 추출
+      const dateMatch = text.match(/(20\d{2})\s*[.\-\/]\s*(0?[1-9]|1[0-2])\s*[.\-\/]\s*(0?[1-9]|[12]\d|3[01])/);
+      if (dateMatch) {
+        result.date = `${dateMatch[1]}-${pad2(dateMatch[2])}-${pad2(dateMatch[3])}`;
+      }
+
+      // 금액 추출 (합계/총액 키워드 우선, 없으면 콤마 포함 최대 금액)
+      const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      let candidate = 0;
+      for (const line of lines) {
+        if (/합계|총액|결제|승인|금액|TOTAL/i.test(line)) {
+          const nums = line.match(/\d{1,3}(?:,\d{3})+/g);
+          if (nums) {
+            for (const n of nums) {
+              const v = Number(n.replace(/,/g, ''));
+              if (v > candidate && v < 100000000) candidate = v;
+            }
+          }
+        }
+      }
+      if (!candidate) {
+        const allNums = text.match(/\d{1,3}(?:,\d{3})+/g) || [];
+        for (const n of allNums) {
+          const v = Number(n.replace(/,/g, ''));
+          if (v > candidate && v < 100000000) candidate = v;
+        }
+      }
+      if (candidate > 0) result.total = candidate;
+
+      // 상호명 추정 (상단 5줄 중 한글/영문 포함 짧은 줄)
+      for (let i = 0; i < Math.min(5, lines.length); i++) {
+        const l = lines[i].replace(/[^가-힣a-zA-Z0-9\s()·\-]/g, '').trim();
+        if (l.length >= 2 && l.length <= 24 && !/영수증|매출전표|카드|승인|사업자|전화|주소|날짜/.test(l)) {
+          result.merchant = l;
+          break;
+        }
+      }
+      return result;
+    }
+
+    async function runOcrForRow(rowId) {
+      const row = state.rows.find(r => r.id === rowId);
+      if (!row || !row.receiptImg) return;
+
+      const wrap = document.getElementById('ocr-progress-wrap');
+      const label = document.getElementById('ocr-progress-label');
+      const pctEl = document.getElementById('ocr-progress-pct');
+      const bar = document.getElementById('ocr-progress-bar');
+
+      try {
+        wrap.classList.remove('hidden');
+        label.textContent = '한글 OCR 엔진 불러오는 중...';
+        pctEl.textContent = '5%';
+        bar.style.width = '5%';
+
+        const Tesseract = await loadTesseractScript();
+        const { data } = await Tesseract.recognize(row.receiptImg, 'kor+eng', {
+          logger: (m) => {
+            if (m && typeof m.progress === 'number') {
+              const p = Math.round(m.progress * 100);
+              label.textContent = m.status === 'recognizing text' ? '영수증 문자 인식 중...' : 'OCR 준비 중...';
+              pctEl.textContent = p + '%';
+              bar.style.width = p + '%';
+            }
+          }
+        });
+
+        row.ocrText = (data && data.text) ? data.text.trim() : '';
+        const parsed = parseOcrText(row.ocrText);
+        if (!row.ocrFlags) row.ocrFlags = {};
+
+        if (parsed.date) { row.date = parsed.date; row.ocrFlags.date = true; }
+        if (parsed.merchant) { row.merchant = parsed.merchant; row.ocrFlags.merchant = true; }
+        if (parsed.total) {
+          row.total = parsed.total;
+          row.supply = Math.round(parsed.total / 1.1);
+          row.vat = parsed.total - row.supply;
+          row.ocrFlags.total = true;
+        }
+
+        renderAll();
+        scheduleSave();
+        if (activeModalRowId === rowId) {
+          document.getElementById('modal-ocr-text').value = row.ocrText;
+        }
+        showToast('OCR 인식이 완료되었습니다. 노란색 칸을 꼭 확인해 주세요.', 'success');
+      } catch (err) {
+        console.warn('OCR fallback:', err);
+        showToast('OCR 엔진을 불러오지 못했습니다. (오프라인/방화벽 환경) 영수증 첨부·직접 입력·인쇄 기능은 정상 작동합니다.', 'warn');
+      } finally {
+        setTimeout(() => { wrap.classList.add('hidden'); }, 800);
+      }
+    }
+
+    async function handleMultiUpload(files) {
+      if (!files || files.length === 0) return;
+      const applyBW = document.getElementById('opt-img-bw').checked;
+      const autoOcr = document.getElementById('opt-auto-ocr').checked;
+
+      for (const file of Array.from(files)) {
+        if (!file.type.startsWith('image/')) continue;
+        try {
+          const dataUrl = await processImageFile(file, applyBW);
+          // 비어있는 첫 행이 있고 이미지가 없으면 거기에 넣고, 아니면 새 행 추가
+          let target = state.rows.find(r => !r.receiptImg && !r.merchant && !r.total);
+          if (!target) {
+            target = createEmptyRow();
+            state.rows.push(target);
+          }
+          target.receiptImg = dataUrl;
+          renderAll();
+          scheduleSave();
+          if (autoOcr) {
+            await runOcrForRow(target.id);
+          }
+        } catch (e) {
+          showToast(`이미지 처리 중 오류: ${file.name}`, 'error');
+        }
+      }
+    }
+
+    async function attachReceiptToRow(rowId, file) {
+      if (!file || !file.type.startsWith('image/')) return;
+      const applyBW = document.getElementById('opt-img-bw').checked;
+      const autoOcr = document.getElementById('opt-auto-ocr').checked;
+      try {
+        const dataUrl = await processImageFile(file, applyBW);
+        const row = state.rows.find(r => r.id === rowId);
+        if (!row) return;
+        row.receiptImg = dataUrl;
+        renderAll();
+        scheduleSave();
+        if (autoOcr) await runOcrForRow(rowId);
+      } catch (e) {
+        showToast('영수증 이미지를 처리하지 못했습니다.', 'error');
+      }
+    }
+
+    function removeReceiptFromRow(rowId) {
+      const row = state.rows.find(r => r.id === rowId);
+      if (!row) return;
+      row.receiptImg = '';
+      row.ocrText = '';
+      renderAll();
+      scheduleSave();
+    }
+
+    /* =====================================================================
+       모달 제어 (영수증 미리보기 / 초기화 확인)
+       ===================================================================== */
+    function openReceiptModal(rowId) {
+      const row = state.rows.find(r => r.id === rowId);
+      if (!row || !row.receiptImg) return;
+      activeModalRowId = rowId;
+      document.getElementById('modal-receipt-img').src = row.receiptImg;
+      document.getElementById('modal-ocr-text').value = row.ocrText || '';
+      const modal = document.getElementById('receipt-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeReceiptModal() {
+      const modal = document.getElementById('receipt-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      activeModalRowId = null;
+    }
+
+    async function rotateCurrentModalReceipt() {
+      if (!activeModalRowId) return;
+      const row = state.rows.find(r => r.id === activeModalRowId);
+      if (!row || !row.receiptImg) return;
+      try {
+        const rotated = await rotateDataUrl90(row.receiptImg);
+        row.receiptImg = rotated;
+        document.getElementById('modal-receipt-img').src = rotated;
+        renderAll();
+        scheduleSave();
+        showToast('영수증을 90° 회전했습니다.', 'info');
+      } catch (e) {
+        showToast('회전에 실패했습니다.', 'error');
+      }
+    }
+
+    async function runManualOcrOnModal() {
+      if (!activeModalRowId) return;
+      await runOcrForRow(activeModalRowId);
+    }
+
+    function openResetConfirmModal(source) {
+      const modal = document.getElementById('reset-modal');
+      const title = document.getElementById('reset-modal-title');
+      const desc = document.getElementById('reset-modal-desc');
+
+      if (source === 'print') {
+        title.textContent = '파일 다운로드 완료! 내역을 비울까요?';
+        desc.textContent = "파일 다운로드(인쇄) 작업이 실행되었습니다. 작성한 내역을 비울까요? 내려받은 파일이나 PDF의 금액·날짜·영수증 배치가 제대로 출력되었는지 먼저 확인하신 뒤 비우는 것을 권장합니다. '계속 보관하기'를 누르면 현재 내역이 그대로 유지되어 언제든 이어서 수정할 수 있습니다.";
+      } else {
+        title.textContent = '모든 내역을 초기화할까요?';
+        desc.textContent = "현재 작성 중인 문서 정보, 지출 내역, 첨부된 영수증 사진과 브라우저 자동 저장 데이터가 모두 삭제됩니다. 중요한 내역은 먼저 PDF나 CSV로 저장해 주세요.";
+      }
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      setTimeout(() => {
+        document.getElementById('btn-keep-data').focus();
+      }, 50);
+    }
+
+    function closeResetConfirmModal() {
+      const modal = document.getElementById('reset-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    async function confirmClearAllData() {
+      state.rows = [createEmptyRow()];
+      state.doc.dept = '';
+      state.doc.author = '';
+      state.doc.cardLast4 = '';
+      await clearStoredState();
+      syncInputsFromState();
+      renderAll();
+      closeResetConfirmModal();
+      showToast('모든 내역과 자동 저장 데이터가 초기화되었습니다.', 'info');
+    }
+
+    function triggerPrint() {
+      renderPreviewAndStats();
+      window.print();
+      setTimeout(() => {
+        openResetConfirmModal('print');
+      }, 300);
+    }
+
+    /* =====================================================================
+       렌더링: 테이블 + 실시간 통계 + A4 다중 페이지 미리보기
+       ===================================================================== */
+    function renderTable() {
+      const tbody = document.getElementById('expense-tbody');
+      tbody.innerHTML = '';
+
+      state.rows.forEach((row, idx) => {
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-slate-50/70 transition';
+        const flags = row.ocrFlags || {};
+
+        const catOptions = CATEGORIES.map(c => `<option value="${c}" ${row.category === c ? 'selected' : ''}>${c}</option>`).join('');
+        const payOptions = PAYMENT_METHODS.map(p => `<option value="${p}" ${row.payment === p ? 'selected' : ''}>${p}</option>`).join('');
+
+        const receiptCellHtml = row.receiptImg
+          ? `<div class="flex items-center justify-center gap-1.5">
+              <img src="${row.receiptImg}" alt="영수증 #${pad2(idx + 1)}" onclick="openReceiptModal('${row.id}')" class="w-9 h-9 object-cover rounded border border-slate-300 cursor-pointer hover:opacity-80" title="크게 보기 / OCR 원문 / 회전" />
+              <button type="button" onclick="openReceiptModal('${row.id}')" class="px-1.5 py-1 text-[11px] bg-blue-50 text-blue-800 border border-blue-200 rounded hover:bg-blue-100">원문</button>
+              <button type="button" onclick="removeReceiptFromRow('${row.id}')" class="px-1.5 py-1 text-[11px] bg-rose-50 text-rose-700 border border-rose-200 rounded hover:bg-rose-100">삭제</button>
+            </div>`
+          : `<label class="inline-flex items-center justify-center gap-1 px-2 py-1 text-[11px] font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 rounded cursor-pointer">
+              <span>+ 첨부</span>
+              <input type="file" accept="image/*" class="hidden" onchange="attachReceiptToRow('${row.id}', this.files[0])" />
+            </label>`;
+
+        tr.innerHTML = `
+          <td class="py-2 px-2 text-center font-mono font-bold text-slate-600">#${pad2(idx + 1)}</td>
+          <td class="py-2 px-1.5">
+            <input type="date" value="${escapeHtml(row.date)}" onchange="updateRowField('${row.id}','date',this.value,this)" class="w-full px-1.5 py-1 border border-slate-300 rounded ${flags.date ? 'ocr-highlight' : ''}" />
+          </td>
+          <td class="py-2 px-1.5">
+            <input type="text" value="${escapeHtml(row.merchant)}" placeholder="상호명" oninput="updateRowField('${row.id}','merchant',this.value,this)" class="w-full px-2 py-1 border border-slate-300 rounded ${flags.merchant ? 'ocr-highlight' : ''}" />
+          </td>
+          <td class="py-2 px-1.5">
+            <select onchange="updateRowField('${row.id}','category',this.value,this)" class="w-full px-1.5 py-1 border border-slate-300 rounded bg-white">${catOptions}</select>
+          </td>
+          <td class="py-2 px-1.5">
+            <select onchange="updateRowField('${row.id}','payment',this.value,this)" class="w-full px-1.5 py-1 border border-slate-300 rounded bg-white">${payOptions}</select>
+          </td>
+          <td class="py-2 px-1.5">
+            <input type="number" min="0" value="${row.total}" placeholder="0" oninput="updateRowField('${row.id}','total',this.value,this)" class="w-full px-2 py-1 text-right font-semibold border border-slate-300 rounded ${flags.total ? 'ocr-highlight' : ''}" />
+          </td>
+          <td class="py-2 px-1.5">
+            <input type="number" min="0" data-field="supply" value="${row.supply}" placeholder="0" oninput="updateRowField('${row.id}','supply',this.value,this)" class="w-full px-2 py-1 text-right border border-slate-300 rounded" />
+          </td>
+          <td class="py-2 px-1.5">
+            <input type="number" min="0" data-field="vat" value="${row.vat}" placeholder="0" oninput="updateRowField('${row.id}','vat',this.value,this)" class="w-full px-2 py-1 text-right border border-slate-300 rounded" />
+          </td>
+          <td class="py-2 px-1.5">
+            <input type="text" value="${escapeHtml(row.memo)}" placeholder="비고" oninput="updateRowField('${row.id}','memo',this.value,this)" class="w-full px-2 py-1 border border-slate-300 rounded" />
+          </td>
+          <td class="py-2 px-1.5 text-center">${receiptCellHtml}</td>
+          <td class="py-2 px-1.5 text-center">
+            <div class="inline-flex items-center gap-1">
+              <button type="button" onclick="duplicateRow('${row.id}')" title="행 복제" class="px-1.5 py-1 text-[11px] bg-slate-100 hover:bg-slate-200 border border-slate-300 rounded">복제</button>
+              <button type="button" onclick="deleteRow('${row.id}')" title="행 삭제" class="px-1.5 py-1 text-[11px] bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 rounded">삭제</button>
+            </div>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function renderPreviewAndStats() {
+      let totalSupply = 0;
+      let totalVat = 0;
+      let totalAmount = 0;
+      let validCount = 0;
+      const catTotals = {};
+
+      state.rows.forEach((r) => {
+        const s = Number(r.supply) || 0;
+        const v = Number(r.vat) || 0;
+        const t = Number(r.total) || 0;
+        if (t > 0 || r.merchant || r.receiptImg) validCount++;
+        totalSupply += s;
+        totalVat += v;
+        totalAmount += t;
+        if (t > 0) {
+          catTotals[r.category] = (catTotals[r.category] || 0) + t;
+        }
+      });
+
+      document.getElementById('stat-count').textContent = validCount + '건';
+      document.getElementById('stat-supply').textContent = formatWon(totalSupply);
+      document.getElementById('stat-vat').textContent = formatWon(totalVat);
+      document.getElementById('stat-total').textContent = formatWon(totalAmount);
+
+      const chipWrap = document.getElementById('category-summary-chips');
+      const catEntries = Object.entries(catTotals).sort((a, b) => b[1] - a[1]);
+      if (catEntries.length === 0) {
+        chipWrap.innerHTML = '<span class="text-slate-400">지출 내역을 입력하면 비목별 소계가 자동으로 표시됩니다.</span>';
+      } else {
+        chipWrap.innerHTML = catEntries.map(([cat, amt]) =>
+          `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white border border-slate-300 text-slate-800">
+            <span class="font-semibold">${escapeHtml(cat)}</span>
+            <span class="font-mono text-blue-900 font-bold">${formatWon(amt)}</span>
+          </span>`
+        ).join('');
+      }
+
+      // 결재란 HTML
+      const signRoles = [];
+      if (state.doc.signStaff) signRoles.push('담당');
+      if (state.doc.signLead) signRoles.push('팀장');
+      if (state.doc.signHead) signRoles.push('부서장');
+      if (state.doc.signCeo) signRoles.push('대표');
+
+      const signTableHtml = signRoles.length > 0
+        ? `<table class="print-table" style="width:auto; min-width: ${signRoles.length * 56}px;">
+            <tr>
+              ${signRoles.map(r => `<th style="width:56px; font-size:10px; padding:3px;">${r}</th>`).join('')}
+            </tr>
+            <tr>
+              ${signRoles.map(() => `<td style="height:44px;"></td>`).join('')}
+            </tr>
+          </table>`
+        : '';
+
+      // 비목별 요약표 HTML
+      const catRowsHtml = catEntries.length > 0
+        ? catEntries.map(([cat, amt]) => `<tr><td class="text-center font-semibold">${escapeHtml(cat)}</td><td class="text-right font-mono">${formatWon(amt)}</td></tr>`).join('')
+        : '<tr><td colspan="2" class="text-center text-slate-400">집계된 지출 내역이 없습니다.</td></tr>';
+
+      // 상세 내역 행 HTML
+      const detailRowsHtml = state.rows.map((r, idx) => `
+        <tr>
+          <td class="text-center font-mono font-semibold">#${pad2(idx + 1)}</td>
+          <td class="text-center">${escapeHtml(r.date)}</td>
+          <td>${escapeHtml(r.merchant)}</td>
+          <td class="text-center">${escapeHtml(r.category)}</td>
+          <td class="text-center">${escapeHtml(r.payment)}</td>
+          <td class="text-right font-mono">${formatNum(r.supply)}</td>
+          <td class="text-right font-mono">${formatNum(r.vat)}</td>
+          <td class="text-right font-mono font-bold">${formatNum(r.total)}</td>
+          <td>${escapeHtml(r.memo)}</td>
+        </tr>
+      `).join('');
+
+      const grayClass = state.options.grayscalePreview ? 'a4-grayscale' : '';
+
+      // 페이지 1: 정산서 요약 + 상세 내역
+      let html = `
+        <div class="a4-sheet ${grayClass}">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px; margin-bottom:14px; border-bottom:2px solid #0f172a; padding-bottom:10px;">
+            <div>
+              <h2 style="font-size:20px; font-weight:800; margin:0; color:#0f172a;">${escapeHtml(state.doc.title || '법인카드 지출 정산서')}</h2>
+              <p style="font-size:11px; color:#475569; margin:4px 0 0 0;">정산A4 (https://jungsana4.com/) · 외부 서버 전송 0 Byte 로컬 작성 문서</p>
+            </div>
+            ${signTableHtml}
+          </div>
+
+          <table class="print-table" style="margin-bottom:12px;">
+            <tr>
+              <th style="width:14%;">부서명</th>
+              <td style="width:19%;">${escapeHtml(state.doc.dept)}</td>
+              <th style="width:14%;">작성자</th>
+              <td style="width:19%;">${escapeHtml(state.doc.author)}</td>
+              <th style="width:14%;">카드 끝 4자리</th>
+              <td style="width:20%;">${escapeHtml(state.doc.cardLast4 || '-')}</td>
+            </tr>
+            <tr>
+              <th>정산 기간</th>
+              <td colspan="3">${escapeHtml(state.doc.period)}</td>
+              <th>총 합계금액</th>
+              <td style="text-align:right; font-weight:800; font-size:12px; color:#1e3a8a;">${formatWon(totalAmount)}</td>
+            </tr>
+          </table>
+
+          <div style="font-size:12px; font-weight:700; margin:12px 0 4px 0;">1. 비목별 소계 요약</div>
+          <table class="print-table" style="margin-bottom:14px; width:60%;">
+            <thead>
+              <tr><th style="width:50%;">비목</th><th style="width:50%;">합계금액</th></tr>
+            </thead>
+            <tbody>${catRowsHtml}</tbody>
+          </table>
+
+          <div style="font-size:12px; font-weight:700; margin:12px 0 4px 0;">2. 상세 지출 내역</div>
+          <table class="print-table">
+            <thead>
+              <tr>
+                <th style="width:42px;">순번</th>
+                <th style="width:74px;">일자</th>
+                <th>사용처</th>
+                <th style="width:68px;">비목</th>
+                <th style="width:56px;">결제수단</th>
+                <th style="width:68px;">공급가액</th>
+                <th style="width:56px;">부가세</th>
+                <th style="width:72px;">합계금액</th>
+                <th style="width:90px;">비고</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${detailRowsHtml}
+              <tr style="background:#f8fafc; font-weight:700;">
+                <td colspan="5" class="text-center">합 계</td>
+                <td class="text-right font-mono">${formatNum(totalSupply)}</td>
+                <td class="text-right font-mono">${formatNum(totalVat)}</td>
+                <td class="text-right font-mono">${formatNum(totalAmount)}</td>
+                <td></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      `;
+
+      // 영수증 증빙철 다중 페이지 분할 (2x2 장당 4칸 또는 2x3 장당 6칸)
+      if (state.options.includeReceipts) {
+        const receipts = state.rows
+          .map((r, i) => ({ ...r, seq: '#' + pad2(i + 1) }))
+          .filter(r => r.receiptImg);
+
+        if (receipts.length > 0) {
+          const layout = state.options.receiptLayout === '2x3' ? '2x3' : '2x2';
+          const perPage = layout === '2x3' ? 6 : 4;
+          const totalPages = Math.ceil(receipts.length / perPage);
+
+          for (let p = 0; p < totalPages; p++) {
+            const slice = receipts.slice(p * perPage, (p + 1) * perPage);
+            const cardsHtml = slice.map(item => `
+              <div class="receipt-card receipt-card-${layout}">
+                <div style="display:flex; justify-content:space-between; align-items:center; font-size:10px; border-bottom:1px solid #cbd5e1; padding-bottom:3px; gap:4px;">
+                  <span style="font-weight:800; color:#1e3a8a; font-family:monospace;">${item.seq}</span>
+                  <span style="font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(item.merchant || '사용처 미기재')}</span>
+                  <span style="font-weight:700; white-space:nowrap;">${formatWon(item.total)}</span>
+                </div>
+                <div style="display:flex; justify-content:space-between; font-size:9px; color:#475569; margin-top:2px;">
+                  <span>${escapeHtml(item.date)} · ${escapeHtml(item.category)}</span>
+                  <span>${escapeHtml(item.payment)}</span>
+                </div>
+                <div class="receipt-img-wrap">
+                  <img src="${item.receiptImg}" alt="영수증 ${item.seq}" />
+                </div>
+              </div>
+            `).join('');
+
+            html += `
+              <div class="a4-sheet print-page-break ${grayClass}">
+                <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid #0f172a; padding-bottom:6px; margin-bottom:10px;">
+                  <div style="font-size:15px; font-weight:800;">영수증 증빙철 (${layout === '2x3' ? '2×3' : '2×2'} 배치)</div>
+                  <div style="font-size:11px; color:#475569;">${escapeHtml(state.doc.title)} · 페이지 ${p + 1} / ${totalPages}</div>
+                </div>
+                <div class="receipt-grid-${layout}">
+                  ${cardsHtml}
+                </div>
+              </div>
+            `;
+          }
+        }
+      }
+
+      document.getElementById('a4-preview-root').innerHTML = html;
+    }
+
+    function renderAll() {
+      renderTable();
+      renderPreviewAndStats();
+    }
+
+    /* =====================================================================
+       문의/피드백 & SEO 파일 다운로드
+       ===================================================================== */
+    function copyFeedback() {
+      const type = document.getElementById('fb-type').value;
+      const msg = document.getElementById('fb-message').value.trim();
+      const body = `[정산A4 문의 - ${type}]\n\n${msg || '(내용을 입력해 주세요)'}`;
+      copyTextFallback(body, '제보 내용이 클립보드에 복사되었습니다.');
+    }
+
+    function openMailFeedback() {
+      const type = document.getElementById('fb-type').value;
+      const msg = document.getElementById('fb-message').value.trim();
+      const subject = encodeURIComponent(`[정산A4] ${type}`);
+      const body = encodeURIComponent(msg);
+      window.location.href = `mailto:contact@jungsana4.com?subject=${subject}&body=${body}`;
+    }
+
+    function downloadSeoFile(filename, content, mimeType) {
+      const blob = new Blob([content], { type: `${mimeType};charset=utf-8` });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast(`${filename} 파일이 다운로드되었습니다.`, 'success');
+    }
+
+    /* =====================================================================
+       드래그 앤 드롭 & 초기화 부트스트랩
+       ===================================================================== */
+    function bindDropzone() {
+      const dz = document.getElementById('dropzone');
+      const input = document.getElementById('receipt-multi-input');
+
+      dz.addEventListener('click', () => input.click());
+      input.addEventListener('change', (e) => {
+        handleMultiUpload(e.target.files);
+        e.target.value = '';
+      });
+
+      ['dragenter', 'dragover'].forEach(evt => {
+        dz.addEventListener(evt, (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          dz.classList.add('border-blue-600', 'bg-blue-50/60');
+        });
+      });
+      ['dragleave', 'drop'].forEach(evt => {
+        dz.addEventListener(evt, (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          dz.classList.remove('border-blue-600', 'bg-blue-50/60');
+        });
+      });
+      dz.addEventListener('drop', (e) => {
+        if (e.dataTransfer && e.dataTransfer.files) {
+          handleMultiUpload(e.dataTransfer.files);
+        }
+      });
+    }
+
+    window.addEventListener('DOMContentLoaded', async () => {
+      await loadState();
+      syncInputsFromState();
+      bindStaticInputs();
+      bindDropzone();
+      renderAll();
+
+      // 해시 기반 초기 탭 지원
+      const hash = (window.location.hash || '').replace('#', '');
+      if (TAB_META[hash]) switchTab(hash);
+    });
+  </script>
+</body>
+</html>
