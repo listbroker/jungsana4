@@ -215,8 +215,8 @@
         <div class="bg-white border border-slate-200 rounded-xl p-3.5 flex items-center gap-3">
           <span class="w-7 h-7 rounded-full bg-slate-800 text-white text-xs font-bold flex items-center justify-center shrink-0">2</span>
           <div>
-            <div class="text-xs font-bold text-slate-900">STEP 2. 지출 내역 확인 · 수정</div>
-            <div class="text-[11px] text-slate-500">자동 부가세 계산 · 비목별 실시간 집계</div>
+            <div class="text-xs font-bold text-slate-900">STEP 2. 영수증 검수 · 내역 수정</div>
+            <div class="text-[11px] text-slate-500">영수증 검수 워크플로우 · 부가세 자동 계산</div>
           </div>
         </div>
         <div class="bg-white border border-slate-200 rounded-xl p-3.5 flex items-center gap-3">
@@ -325,7 +325,7 @@
           </div>
 
           <p class="text-[11px] text-slate-500 leading-relaxed">
-            ※ OCR 자동 입력 칸은 <span class="px-1.5 py-0.5 rounded bg-yellow-200 text-slate-900 font-semibold">노란색 하이라이트</span>로 표시되며, 직접 수정하면 하이라이트가 해제됩니다. 제출 전 반드시 영수증 원본과 대조해 주세요.
+            ※ OCR 자동 입력 칸은 <span class="px-1.5 py-0.5 rounded bg-yellow-200 text-slate-900 font-semibold">노란색 하이라이트</span>로 표시되며, 직접 수정하거나 검수 완료하면 하이라이트가 해제됩니다. 제출 전 반드시 영수증 원본과 대조해 주세요.
           </p>
         </section>
       </div>
@@ -350,7 +350,25 @@
         </div>
       </section>
 
-      <!-- STEP 2: 지출 내역 입력 및 수정 테이블 -->
+      <!-- STEP 2-A: 영수증 검수 패널 (좌측 영수증 + 우측 상세 검수 폼) -->
+      <section id="receipt-review-section" class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
+          <div class="flex flex-wrap items-center gap-2.5">
+            <span class="px-2.5 py-0.5 rounded-full bg-blue-600 text-white text-xs font-bold">검수</span>
+            <h2 class="text-base font-bold text-slate-900">영수증 검수</h2>
+            <span id="review-pending-badge" class="text-xs font-bold text-blue-700 bg-blue-50 border border-blue-200 px-2.5 py-0.5 rounded-full">검수 대기 0건</span>
+          </div>
+          <p class="text-xs text-slate-500">자동 인식 결과가 안 되거나 쿠폰·할인 차감이 복잡한 영수증은 바로 고친 뒤 [검수 완료 · 다음]을 누르세요.</p>
+        </div>
+
+        <!-- 상단 대기 영수증 탭 스트립 -->
+        <div id="review-queue-strip" class="flex items-center gap-2.5 overflow-x-auto pb-1"></div>
+
+        <!-- 선택된 영수증 검수 본문 -->
+        <div id="review-workspace"></div>
+      </section>
+
+      <!-- STEP 2-B: 지출 내역 입력 및 수정 테이블 -->
       <section class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-4">
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-slate-100 pb-4">
           <div>
@@ -380,7 +398,7 @@
                 <th class="py-2.5 px-2 w-24 text-right font-bold">부가세</th>
                 <th class="py-2.5 px-2 w-36 font-bold">비고</th>
                 <th class="py-2.5 px-2 w-32 text-center font-bold">영수증</th>
-                <th class="py-2.5 px-2 w-24 text-center font-bold">작업</th>
+                <th class="py-2.5 px-2 w-28 text-center font-bold">작업</th>
               </tr>
             </thead>
             <tbody id="expense-tbody" class="divide-y divide-slate-200"></tbody>
@@ -450,7 +468,7 @@
         <h2 class="text-lg font-bold text-slate-900">1. 3단계 작성 및 출력 방법</h2>
         <ol class="list-decimal list-inside space-y-2 text-sm text-slate-700 leading-relaxed">
           <li><strong>기본정보 입력 및 영수증 전처리·OCR:</strong> 문서 제목, 부서명, 작성자, 정산 기간을 적고 영수증 이미지를 올립니다. 브라우저에서 긴 변 약 1,400px(JPEG 0.82)로 자동 압축되며, 필요 시 흑백·고대비 보정과 무료 한글 OCR(Tesseract.js)을 실행합니다.</li>
-          <li><strong>지출 내역 검수 및 부가세 확인:</strong> 합계금액을 입력하면 공급가액(합계 ÷ 1.1 반올림)과 부가세(합계 − 공급가액)가 자동 계산됩니다. OCR로 자동 채워진 노란색 칸은 반드시 영수증 원본과 눈으로 대조해 주세요.</li>
+          <li><strong>영수증 검수 및 부가세 확인:</strong> 영수증 검수 영역에서 이미지를 보며 일자·사용처·비목·합계금액을 확인하고 [검수 완료 · 다음]을 누르세요. 합계금액 입력 시 공급가액(합계 ÷ 1.1 반올림)과 부가세(합계 − 공급가액)가 자동 계산됩니다.</li>
           <li><strong>A4 미리보기 및 인쇄/PDF 저장:</strong> 요약표·상세 내역 표와 영수증 증빙철(장당 4칸 또는 6칸) 구성을 확인한 뒤 인쇄 또는 ‘PDF로 저장’을 실행합니다.</li>
         </ol>
       </div>
@@ -460,7 +478,7 @@
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
           <div class="p-4 rounded-xl bg-amber-50/70 border border-amber-200 space-y-1.5">
             <h3 class="font-bold text-amber-950">OCR 검수 필수</h3>
-            <p class="text-xs text-amber-900 leading-relaxed">조명 반사, 구겨짐, 글꼴 차이에 따라 금액이나 날짜가 다르게 인식될 수 있습니다. 노란색 하이라이트 칸을 영수증 원본과 대조하고 수정하세요.</p>
+            <p class="text-xs text-amber-900 leading-relaxed">쿠폰·할인 차감, 조명 반사, 글꼴 차이에 따라 금액이나 날짜가 다르게 인식될 수 있습니다. 영수증 검수 패널과 노란색 하이라이트 칸을 영수증 원본과 대조하고 수정하세요.</p>
           </div>
           <div class="p-4 rounded-xl bg-blue-50/70 border border-blue-200 space-y-1.5">
             <h3 class="font-bold text-blue-950">공급가액·부가세 직접 수정</h3>
@@ -472,15 +490,16 @@
           </div>
         </div>
       </div>
-<div class="p-4 rounded-xl bg-slate-100 border border-slate-300 space-y-1.5 text-xs sm:text-sm text-slate-700 leading-relaxed">
-        <div class="p-4 rounded-xl bg-slate-100 border border-slate-300 space-y-1.5 text-xs sm:text-sm text-slate-700 leading-relaxed">
-    <div class="font-bold text-slate-900">※ 서비스 이용 및 면책 안내</div>
-    <p>
-      본 서비스(정산A4)는 정산 내역서 작성과 A4 인쇄/PDF 정리를 돕는 <strong>무료 보조 도구</strong>입니다.
-      자동 부가세 계산, 한글 OCR 인식, 비목 분류 결과는 참고용이며, 최종 금액·증빙 대조 및 회계·세무 반영의 정확성에 대한 확인과 책임은 사용자(작성자 및 소속 기관)에게 있습니다.
-      중요한 정산서는 제출 전 반드시 영수증 원본과 대조하여 검수해 주세요.
-    </p>
-  </div>
+
+      <div class="p-4 rounded-xl bg-slate-100 border border-slate-300 space-y-1.5 text-xs sm:text-sm text-slate-700 leading-relaxed">
+        <div class="font-bold text-slate-900">※ 서비스 이용 및 면책 안내</div>
+        <p>
+          본 서비스(정산A4)는 정산 내역서 작성과 A4 인쇄/PDF 정리를 돕는 <strong>무료 보조 도구</strong>입니다.
+          자동 부가세 계산, 한글 OCR 인식, 비목 분류 결과는 참고용이며, 최종 금액·증빙 대조 및 회계·세무 반영의 정확성에 대한 확인과 책임은 사용자(작성자 및 소속 기관)에게 있습니다.
+          중요한 정산서는 제출 전 반드시 영수증 원본과 대조하여 검수해 주세요.
+        </p>
+      </div>
+
       <div class="space-y-3">
         <h2 class="text-lg font-bold text-slate-900">3. 표준 15개 비목 안내</h2>
         <div class="overflow-x-auto border border-slate-200 rounded-xl">
@@ -517,7 +536,7 @@
         <div class="space-y-2.5 text-sm">
           <div class="p-4 rounded-xl border border-slate-200">
             <div class="font-bold text-slate-900">Q. 인터넷이 끊기거나 OCR 서버(CDN) 접속이 안 되면 어떻게 되나요?</div>
-            <p class="text-slate-600 mt-1 text-xs sm:text-sm">정산서 입력, 자동 계산, 로컬 이미지 압축, 자동 저장, CSV 내보내기, A4 인쇄/PDF 출력은 외부 OCR 스크립트와 무관하게 계속 동작합니다. OCR이 실패해도 수동 입력으로 바로 진행할 수 있습니다.</p>
+            <p class="text-slate-600 mt-1 text-xs sm:text-sm">정산서 입력, 자동 계산, 로컬 이미지 압축, 자동 저장, CSV 내보내기, A4 인쇄/PDF 출력은 외부 OCR 스크립트와 무관하게 계속 동작합니다. OCR이 실패해도 영수증 검수 패널이나 표에서 수동 입력으로 바로 진행할 수 있습니다.</p>
           </div>
           <div class="p-4 rounded-xl border border-slate-200">
             <div class="font-bold text-slate-900">Q. 인쇄/PDF를 누른 뒤 내역을 비우지 않고 계속 수정할 수 있나요?</div>
@@ -711,6 +730,7 @@
       const lastDay = new Date(yyyy, now.getMonth() + 1, 0).getDate();
       return {
         currentPage: 'tool',
+        activeReviewId: '',
         meta: {
           title: `${yyyy}년 ${Number(mm)}월 법인카드 지출 정산서`,
           dept: '',
@@ -737,6 +757,7 @@
       const hasExplicitSupply = seed.supply !== undefined && seed.supply !== null && seed.supply !== '';
       const hasExplicitVat = seed.vat !== undefined && seed.vat !== null && seed.vat !== '';
       const calc = calcSupplyVat(total);
+      const hasReceipt = !!seed.receiptDataUrl;
       return {
         id: seed.id || ('row_' + Math.random().toString(36).slice(2, 10)),
         date: seed.date || today,
@@ -750,7 +771,8 @@
         receiptDataUrl: seed.receiptDataUrl || '',
         receiptName: seed.receiptName || '',
         ocrText: seed.ocrText || '',
-        ocrFields: Array.isArray(seed.ocrFields) ? seed.ocrFields : []
+        ocrFields: Array.isArray(seed.ocrFields) ? seed.ocrFields : [],
+        reviewed: typeof seed.reviewed === 'boolean' ? seed.reviewed : !hasReceipt
       };
     }
 
@@ -789,7 +811,6 @@
       try {
         localStorage.setItem(LS_KEY, JSON.stringify(state));
       } catch (e) {
-        // 용량 초과 시 영수증 이미지 제외 백업 시도
         try {
           const light = {
             ...state,
@@ -843,6 +864,7 @@
       const def = createDefaultState();
       state = {
         currentPage: PAGE_SEO[saved.currentPage] ? saved.currentPage : 'tool',
+        activeReviewId: saved.activeReviewId || '',
         meta: {
           ...def.meta,
           ...(saved.meta || {}),
@@ -935,7 +957,11 @@
 
     // ==================== 행 추가·복제·삭제·집계 ====================
     function addRow(customData = {}) {
-      state.rows.push(createEmptyRow(customData));
+      const newRow = createEmptyRow(customData);
+      state.rows.push(newRow);
+      if (newRow.receiptDataUrl && !newRow.reviewed) {
+        state.activeReviewId = newRow.id;
+      }
       renderAll();
       saveState();
     }
@@ -988,7 +1014,7 @@
       row.ocrFields = row.ocrFields.filter((f) => f !== field);
     }
 
-    function onFieldChange(index, field, rawValue, isMoney = false) {
+    function onFieldChange(index, field, rawValue, isMoney = false, skipReRender = false) {
       const row = state.rows[index];
       if (!row) return;
       clearOcrHighlight(row, field);
@@ -1006,11 +1032,242 @@
       }
 
       updateTotalsAndCategories();
+      if (!skipReRender) {
+        renderReviewPanel();
+      }
       saveState();
     }
 
     function onTotalBlur(index) {
       renderTable();
+      renderReviewPanel();
+    }
+
+    // ==================== 영수증 검수 워크플로우 ====================
+    function getPendingReviewItems() {
+      return state.rows
+        .map((row, idx) => ({ row, idx, seq: '#' + String(idx + 1).padStart(2, '0') }))
+        .filter((item) => !!item.row.receiptDataUrl && !item.row.reviewed);
+    }
+
+    function selectReviewRow(rowId) {
+      state.activeReviewId = rowId;
+      renderReviewPanel();
+      saveState();
+    }
+
+    function completeReviewAndNext(index) {
+      const row = state.rows[index];
+      if (!row) return;
+      row.reviewed = true;
+      row.ocrFields = [];
+
+      const nextPending = state.rows.find((r) => !!r.receiptDataUrl && !r.reviewed);
+      state.activeReviewId = nextPending ? nextPending.id : '';
+
+      renderAll();
+      saveState();
+      showToast(`#${String(index + 1).padStart(2, '0')} 영수증 검수를 완료했습니다.`);
+    }
+
+    function deferReviewAndNext(index) {
+      const pending = getPendingReviewItems();
+      if (pending.length > 1) {
+        const currentPos = pending.findIndex((p) => p.idx === index);
+        const nextItem = pending[(currentPos + 1) % pending.length];
+        if (nextItem) {
+          state.activeReviewId = nextItem.row.id;
+          renderReviewPanel();
+          saveState();
+        }
+      }
+      showToast('나중에 이어서 검수할 수 있도록 대기 목록에 남겼습니다.');
+    }
+
+    function deleteFromReview(index) {
+      deleteRow(index);
+      showToast('해당 영수증 내역을 삭제했습니다.');
+    }
+
+    function renderReviewPanel() {
+      const stripEl = document.getElementById('review-queue-strip');
+      const wsEl = document.getElementById('review-workspace');
+      const badgeEl = document.getElementById('review-pending-badge');
+      if (!stripEl || !wsEl || !badgeEl) return;
+
+      const pending = getPendingReviewItems();
+      badgeEl.textContent = `검수 대기 ${pending.length}건`;
+
+      if (!pending.length) {
+        stripEl.innerHTML = '';
+        wsEl.innerHTML = `
+          <div class="p-5 rounded-xl bg-slate-50 border border-dashed border-slate-300 text-center space-y-1">
+            <div class="text-sm font-bold text-slate-700">검수 대기 중인 영수증이 없습니다</div>
+            <p class="text-xs text-slate-500">영수증을 업로드하면 이곳에서 좌측 영수증을 보며 사용일자·가게 이름·합계금액·비목을 빠르게 검수할 수 있습니다.</p>
+          </div>
+        `;
+        return;
+      }
+
+      let activeItem = pending.find((p) => p.row.id === state.activeReviewId);
+      if (!activeItem) {
+        activeItem = pending[0];
+        state.activeReviewId = activeItem.row.id;
+      }
+
+      stripEl.innerHTML = pending.map((item) => {
+        const isSelected = item.row.id === activeItem.row.id;
+        const shopLabel = item.row.merchant && item.row.merchant.trim() ? item.row.merchant.trim() : '사용처 확인';
+        return `
+          <button
+            type="button"
+            onclick="selectReviewRow('${escapeAttr(item.row.id)}')"
+            class="shrink-0 flex items-center gap-2.5 px-3 py-2 rounded-xl border text-left transition ${
+              isSelected
+                ? 'bg-amber-50 border-amber-400 ring-2 ring-amber-300/70'
+                : 'bg-white border-slate-200 hover:border-slate-300'
+            }"
+          >
+            <img src="${item.row.receiptDataUrl}" alt="${escapeAttr(item.seq)} 썸네일" class="w-10 h-10 object-cover rounded border border-slate-200 bg-white shrink-0" />
+            <div class="min-w-0">
+              <div class="text-xs font-extrabold text-slate-900 truncate">${escapeHtml(item.seq)} ${escapeHtml(shopLabel)}</div>
+              <div class="text-xs font-bold text-slate-700">${formatWon(item.row.total)}</div>
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      const r = activeItem.row;
+      const idx = activeItem.idx;
+      const seq = activeItem.seq;
+      const hl = (f) => (Array.isArray(r.ocrFields) && r.ocrFields.includes(f) ? 'ocr-highlight' : '');
+
+      const catButtonsHtml = CATEGORIES.map((cat) => {
+        const selected = r.category === cat;
+        return `
+          <button
+            type="button"
+            onclick="onFieldChange(${idx}, 'category', '${escapeAttr(cat)}'); renderTable();"
+            class="px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition ${
+              selected
+                ? 'bg-blue-600 text-white border-blue-600 shadow-sm'
+                : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
+            }"
+          >${escapeHtml(cat)}</button>
+        `;
+      }).join('');
+
+      const payOptionsHtml = PAYMENT_METHODS.map(
+        (p) => `<option value="${escapeAttr(p)}" ${r.paymentMethod === p ? 'selected' : ''}>${escapeHtml(p)}</option>`
+      ).join('');
+
+      wsEl.innerHTML = `
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 pt-2">
+          <!-- 좌측: 영수증 이미지 뷰어 -->
+          <div class="lg:col-span-5 bg-slate-950 rounded-2xl p-4 flex flex-col items-center justify-between min-h-[360px]">
+            <div class="w-full flex items-center justify-between text-[11px] text-slate-300 mb-2">
+              <span class="font-bold text-white">${escapeHtml(seq)} · ${escapeHtml(r.receiptName || '영수증')}</span>
+              <div class="flex items-center gap-1.5">
+                <button type="button" onclick="rotateReceipt(${idx})" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-white font-semibold">↻ 회전</button>
+                <button type="button" onclick="runOcrForRow(${idx})" class="px-2 py-1 rounded bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold">재인식</button>
+                <button type="button" onclick="viewReceiptModal(${idx})" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-white font-semibold">확대</button>
+              </div>
+            </div>
+            <div class="flex-1 w-full flex items-center justify-center py-2">
+              <img src="${r.receiptDataUrl}" alt="${escapeAttr(seq)} 영수증 검수 이미지" class="max-h-[420px] max-w-full object-contain rounded-lg shadow-md bg-white" />
+            </div>
+            ${r.ocrText ? `<button type="button" onclick="viewOcrTextModal(${idx})" class="mt-2 text-[11px] text-blue-300 hover:underline">OCR 인식 원문 보기</button>` : ''}
+          </div>
+
+          <!-- 우측: 상세 검수 입력 폼 -->
+          <div class="lg:col-span-7 flex flex-col justify-between space-y-4">
+            <div class="space-y-4">
+              <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+                <h3 class="text-base font-extrabold text-slate-900">${escapeHtml(seq)} 검수</h3>
+                <span class="text-xs font-medium text-slate-500">자동 인식 중... (필요 시 직접 입력)</span>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">사용일자</label>
+                  <input type="date" value="${escapeAttr(r.date)}" onchange="onFieldChange(${idx}, 'date', this.value); renderTable();" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl ${hl('date')}" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">가게 이름</label>
+                  <input type="text" value="${escapeAttr(r.merchant)}" oninput="onFieldChange(${idx}, 'merchant', this.value, false, true); renderTable();" placeholder="가게 이름" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl ${hl('merchant')}" />
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">합계 금액(원)</label>
+                <input
+                  type="text"
+                  inputmode="numeric"
+                  value="${r.total ? Number(r.total).toLocaleString('ko-KR') : ''}"
+                  oninput="onFieldChange(${idx}, 'total', this.value, true, true); renderTable();"
+                  onblur="renderAll();"
+                  placeholder="최종 결제금액 입력 (예: 1800)"
+                  class="w-full px-3 py-2 text-sm font-bold border border-slate-300 rounded-xl ${hl('total')}"
+                />
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">공급가액(원)</label>
+                  <input
+                    type="text"
+                    inputmode="numeric"
+                    value="${r.supply ? Number(r.supply).toLocaleString('ko-KR') : ''}"
+                    oninput="onFieldChange(${idx}, 'supply', this.value, true, true); renderTable();"
+                    onblur="renderAll();"
+                    class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl ${hl('supply')}"
+                  />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">부가세(원)</label>
+                  <input
+                    type="text"
+                    inputmode="numeric"
+                    value="${r.vat ? Number(r.vat).toLocaleString('ko-KR') : ''}"
+                    oninput="onFieldChange(${idx}, 'vat', this.value, true, true); renderTable();"
+                    onblur="renderAll();"
+                    class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl ${hl('vat')}"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">결제수단</label>
+                <select onchange="onFieldChange(${idx}, 'paymentMethod', this.value); renderTable();" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl bg-white">
+                  ${payOptionsHtml}
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1.5">계정과목 (비목)</label>
+                <div class="flex flex-wrap gap-1.5">${catButtonsHtml}</div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">메모 (선택)</label>
+                <input type="text" value="${escapeAttr(r.note)}" oninput="onFieldChange(${idx}, 'note', this.value, false, true); renderTable();" placeholder="비고·사용 목적 입력" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" />
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2 pt-3 border-t border-slate-100">
+              <button type="button" onclick="completeReviewAndNext(${idx})" class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-bold shadow-sm transition">
+                검수 완료 · 다음
+              </button>
+              <button type="button" onclick="deferReviewAndNext(${idx})" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs sm:text-sm font-bold transition">
+                나중에
+              </button>
+              <button type="button" onclick="deleteFromReview(${idx})" class="px-4 py-2.5 rounded-xl bg-white hover:bg-rose-50 text-rose-600 border border-slate-200 text-xs sm:text-sm font-bold transition">
+                이 내역 삭제
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
     }
 
     function updateTotalsAndCategories() {
@@ -1085,6 +1342,10 @@
           `
           : `<span class="text-[11px] text-slate-400">미첨부</span>`;
 
+        const reviewBtnHtml = row.receiptDataUrl
+          ? `<button type="button" onclick="row.reviewed = false; selectReviewRow('${escapeAttr(row.id)}'); document.getElementById('receipt-review-section').scrollIntoView({ behavior: 'smooth' });" class="mt-1 px-2 py-0.5 rounded bg-blue-50 hover:bg-blue-100 text-blue-700 font-semibold text-[10px]">검수</button>`
+          : '';
+
         return `
           <tr class="hover:bg-slate-50/80 align-top">
             <td class="py-2 px-2 text-center font-mono font-bold text-slate-700 pt-3">${seq}</td>
@@ -1092,7 +1353,7 @@
               <input type="date" value="${escapeAttr(row.date)}" onchange="onFieldChange(${idx}, 'date', this.value)" class="w-full px-2 py-1.5 border border-slate-300 rounded-md text-xs ${hl('date')}" />
             </td>
             <td class="py-2 px-1.5">
-              <input type="text" value="${escapeAttr(row.merchant)}" oninput="onFieldChange(${idx}, 'merchant', this.value)" placeholder="사용처 입력" class="w-full px-2 py-1.5 border border-slate-300 rounded-md text-xs ${hl('merchant')}" />
+              <input type="text" value="${escapeAttr(row.merchant)}" oninput="onFieldChange(${idx}, 'merchant', this.value, false, true)" placeholder="사용처 입력" class="w-full px-2 py-1.5 border border-slate-300 rounded-md text-xs ${hl('merchant')}" />
             </td>
             <td class="py-2 px-1.5">
               <select onchange="onFieldChange(${idx}, 'category', this.value)" class="w-full px-1.5 py-1.5 border border-slate-300 rounded-md text-xs bg-white ${hl('category')}">${catOptions}</select>
@@ -1101,21 +1362,22 @@
               <select onchange="onFieldChange(${idx}, 'paymentMethod', this.value)" class="w-full px-1.5 py-1.5 border border-slate-300 rounded-md text-xs bg-white">${payOptions}</select>
             </td>
             <td class="py-2 px-1.5">
-              <input type="text" inputmode="numeric" value="${Number(row.total || 0).toLocaleString('ko-KR')}" onfocus="this.value = state.rows[${idx}].total || ''" oninput="onFieldChange(${idx}, 'total', this.value, true)" onblur="onTotalBlur(${idx})" class="w-full px-2 py-1.5 border border-slate-300 rounded-md text-xs text-right font-semibold ${hl('total')}" />
+              <input type="text" inputmode="numeric" value="${Number(row.total || 0).toLocaleString('ko-KR')}" onfocus="this.value = state.rows[${idx}].total || ''" oninput="onFieldChange(${idx}, 'total', this.value, true, true)" onblur="onTotalBlur(${idx})" class="w-full px-2 py-1.5 border border-slate-300 rounded-md text-xs text-right font-semibold ${hl('total')}" />
             </td>
             <td class="py-2 px-1.5">
-              <input type="text" inputmode="numeric" value="${Number(row.supply || 0).toLocaleString('ko-KR')}" onfocus="this.value = state.rows[${idx}].supply || ''" oninput="onFieldChange(${idx}, 'supply', this.value, true)" onblur="onTotalBlur(${idx})" class="w-full px-2 py-1.5 border border-slate-300 rounded-md text-xs text-right ${hl('supply')}" />
+              <input type="text" inputmode="numeric" value="${Number(row.supply || 0).toLocaleString('ko-KR')}" onfocus="this.value = state.rows[${idx}].supply || ''" oninput="onFieldChange(${idx}, 'supply', this.value, true, true)" onblur="onTotalBlur(${idx})" class="w-full px-2 py-1.5 border border-slate-300 rounded-md text-xs text-right ${hl('supply')}" />
             </td>
             <td class="py-2 px-1.5">
-              <input type="text" inputmode="numeric" value="${Number(row.vat || 0).toLocaleString('ko-KR')}" onfocus="this.value = state.rows[${idx}].vat || ''" oninput="onFieldChange(${idx}, 'vat', this.value, true)" onblur="onTotalBlur(${idx})" class="w-full px-2 py-1.5 border border-slate-300 rounded-md text-xs text-right ${hl('vat')}" />
+              <input type="text" inputmode="numeric" value="${Number(row.vat || 0).toLocaleString('ko-KR')}" onfocus="this.value = state.rows[${idx}].vat || ''" oninput="onFieldChange(${idx}, 'vat', this.value, true, true)" onblur="onTotalBlur(${idx})" class="w-full px-2 py-1.5 border border-slate-300 rounded-md text-xs text-right ${hl('vat')}" />
             </td>
             <td class="py-2 px-1.5">
-              <input type="text" value="${escapeAttr(row.note)}" oninput="onFieldChange(${idx}, 'note', this.value)" placeholder="비고·목적" class="w-full px-2 py-1.5 border border-slate-300 rounded-md text-xs" />
+              <input type="text" value="${escapeAttr(row.note)}" oninput="onFieldChange(${idx}, 'note', this.value, false, true)" placeholder="비고·목적" class="w-full px-2 py-1.5 border border-slate-300 rounded-md text-xs" />
             </td>
             <td class="py-2 px-1.5 text-center">${receiptCell}</td>
             <td class="py-2 px-1.5 text-center pt-2.5 whitespace-nowrap">
               <button type="button" onclick="duplicateRow(${idx})" class="px-2 py-1 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-[11px]" title="행 복제">복제</button>
               <button type="button" onclick="deleteRow(${idx})" class="px-2 py-1 rounded bg-rose-50 hover:bg-rose-100 text-rose-600 font-semibold text-[11px]" title="행 삭제">삭제</button>
+              <div>${reviewBtnHtml}</div>
             </td>
           </tr>
         `;
@@ -1124,6 +1386,7 @@
 
     function renderAll() {
       syncMetaInputs();
+      renderReviewPanel();
       renderTable();
       updateTotalsAndCategories();
     }
@@ -1215,9 +1478,11 @@
         const row = createEmptyRow(s);
         row.receiptName = `sample_receipt_${String(idx + 1).padStart(2, '0')}.jpg`;
         row.receiptDataUrl = createSampleReceiptImage(row, idx);
+        row.reviewed = true;
         return row;
       });
 
+      state.activeReviewId = '';
       renderAll();
       saveState();
       showToast('샘플 내역 5건과 샘플 영수증 이미지가 채워졌습니다.');
@@ -1290,11 +1555,11 @@
     async function processUploadedFiles(files) {
       const applyBw = !!state.receiptOptions.bw;
       const autoOcr = !!state.receiptOptions.autoOcr;
+      let firstAddedId = '';
 
       for (const file of files) {
         const processedUrl = await preprocessImageFile(file, applyBw);
 
-        // 비어 있는 첫 행이 있으면 재사용, 아니면 새 행 추가
         let targetIdx = state.rows.findIndex(
           (r) => !r.receiptDataUrl && (!r.merchant || !r.merchant.trim()) && (!r.total || Number(r.total) === 0)
         );
@@ -1305,12 +1570,21 @@
 
         state.rows[targetIdx].receiptDataUrl = processedUrl;
         state.rows[targetIdx].receiptName = file.name;
+        state.rows[targetIdx].reviewed = false;
+        if (!firstAddedId) firstAddedId = state.rows[targetIdx].id;
+
         renderAll();
         await saveState();
 
         if (autoOcr) {
           await runOcrForRow(targetIdx, true);
         }
+      }
+
+      if (firstAddedId) {
+        state.activeReviewId = firstAddedId;
+        renderReviewPanel();
+        await saveState();
       }
       showToast(`영수증 ${files.length}건 로컬 전처리를 완료했습니다.`);
     }
@@ -1327,7 +1601,7 @@
       ctx.rotate(Math.PI / 2);
       ctx.drawImage(img, -img.width / 2, -img.height / 2);
       row.receiptDataUrl = canvas.toDataURL('image/jpeg', 0.82);
-      renderTable();
+      renderAll();
       saveState();
     }
 
@@ -1337,7 +1611,8 @@
       row.receiptDataUrl = '';
       row.receiptName = '';
       row.ocrText = '';
-      renderTable();
+      row.reviewed = true;
+      renderAll();
       saveState();
     }
 
@@ -1349,7 +1624,7 @@
       }
 
       if (typeof window.Tesseract === 'undefined' || typeof window.Tesseract.recognize !== 'function') {
-        showToast('OCR 엔진(Tesseract.js)에 연결할 수 없어 수동 입력으로 진행합니다.');
+        showToast('OCR 엔진(Tesseract.js)에 연결할 수 없어 검수 화면에서 직접 입력하실 수 있습니다.');
         return;
       }
 
@@ -1378,9 +1653,9 @@
         applyParsedOcrToRow(row, text);
         renderAll();
         saveState();
-        showToast(`#${String(index + 1).padStart(2, '0')} OCR 인식 완료 — 하이라이트 칸을 확인해 주세요.`);
+        showToast(`#${String(index + 1).padStart(2, '0')} OCR 인식 완료 — 검수 패널에서 확인해 주세요.`);
       } catch (err) {
-        showToast('OCR 인식 중 오류가 발생했지만 정산서 작성은 계속 이용 가능합니다.');
+        showToast('OCR 인식 중 오류가 발생했지만 검수 패널에서 직접 입력할 수 있습니다.');
       } finally {
         setTimeout(() => {
           box.classList.add('hidden');
@@ -1392,6 +1667,11 @@
 
     function applyParsedOcrToRow(row, text) {
       if (!text) return;
+      const lines = text
+        .split(/\r?\n/)
+        .map((l) => l.trim())
+        .filter(Boolean);
+
       const highlighted = new Set(row.ocrFields || []);
 
       // 날짜 추출 (YYYY-MM-DD 또는 YYYY.MM.DD 또는 YYYY/MM/DD)
@@ -1403,6 +1683,8 @@
         row.date = `${y}-${m}-${d}`;
         highlighted.add('date');
       }
+
+      let foundAmount = 0;
 
       // 우선순위 1: 최종 결제/승인/받을금액 (현재 줄 + 다음 줄까지 함께 검사)
       for (let i = 0; i < lines.length; i++) {
@@ -1443,6 +1725,7 @@
           : sumAmount;
       }
 
+      // 우선순위 3: 키워드 미검출 시 전체 텍스트 내 금액 후보 폴백
       if (!foundAmount) {
         const allNums = Array.from(text.matchAll(/(\d{1,3}(?:,\d{3})+|\d{4,8})/g))
           .map((m) => Number(m[1].replace(/,/g, '')))
@@ -1462,7 +1745,7 @@
 
       // 사용처 추정 (상단 의미 있는 한 줄)
       const candidateLine = lines.find(
-        (l) => l.length >= 2 && l.length <= 28 && !/영수증|사업자|대표|주소|전화|승인|일시|합계|부가세|공급가액/i.test(l)
+        (l) => l.length >= 2 && l.length <= 28 && !/영수증|사업자|대표|주소|전화|승인|일시|합계|부가세|공급가액|결제금액/i.test(l)
       );
       if (candidateLine && !row.merchant) {
         row.merchant = candidateLine.replace(/[^가-힣a-zA-Z0-9\s·&-]/g, '').trim().slice(0, 24);
@@ -1597,7 +1880,6 @@
         `;
       }).join('');
 
-      // 1페이지: 요약 및 지출 상세 내역
       const page1 = `
         <div class="print-page" style="color:#0f172a;font-size:11px;line-height:1.4;">
           <div style="display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #0f172a;padding-bottom:8px;margin-bottom:10px;">
@@ -1664,7 +1946,6 @@
 
       if (!includeReceipts) return page1;
 
-      // 영수증 증빙철 페이지 분할 (2x2 장당 4칸 또는 2x3 장당 6칸)
       const receiptPages = [];
       const cardHeight = layout === '2x3' ? '76mm' : '122mm';
       const imgMaxHeight = layout === '2x3' ? '58mm' : '102mm';
@@ -1675,17 +1956,19 @@
           const globalIdx = i + offset;
           const seq = '#' + String(globalIdx + 1).padStart(2, '0');
           const imgBlock = r.receiptDataUrl
-            ? `<img src="${r.receiptDataUrl}" alt="${escapeAttr(seq)} 영수증" style="max-width:100%;max-height:${imgMaxHeight};object-fit:contain;display:block;margin:4px auto 0;" />`
-            : `<div style="height:${imgMaxHeight};display:flex;align-items:center;justify-content:center;color:#94a3b8;font-size:10px;border:1px dashed #cbd5e1;margin-top:4px;border-radius:4px;">영수증 이미지 미첨부</div>`;
+            ? `<div style="height:${imgMaxHeight};display:flex;align-items:center;justify-content:center;padding:6px 4px 2px;box-sizing:border-box;">
+                 <img src="${r.receiptDataUrl}" alt="${escapeAttr(seq)} 영수증" style="width:auto;height:auto;max-width:98%;max-height:100%;object-fit:contain;display:block;border-radius:3px;" />
+               </div>`
+            : `<div style="height:${imgMaxHeight};display:flex;align-items:center;justify-content:center;color:#94a3b8;font-size:10px;border:1px dashed #cbd5e1;margin-top:6px;border-radius:4px;">영수증 이미지 미첨부</div>`;
 
           return `
             <div class="receipt-card" style="border:1px solid #94a3b8;border-radius:6px;padding:8px 10px;height:${cardHeight};box-sizing:border-box;overflow:hidden;background:#fff;">
-  <div style="display:flex;justify-content:space-between;align-items:center;font-size:10.5px;border-bottom:1px solid #e2e8f0;padding-bottom:4px;">
-    <span><strong style="color:#0f172a;">${seq}</strong> · ${escapeHtml(r.date || '-')} · <strong>${escapeHtml(r.merchant || '사용처 미기재')}</strong></span>
-    <span style="font-weight:800;">${formatWon(r.total)}</span>
-  </div>
-  ${imgBlock}
-</div>
+              <div style="display:flex;justify-content:space-between;align-items:center;font-size:10.5px;border-bottom:1px solid #e2e8f0;padding-bottom:4px;">
+                <span><strong style="color:#0f172a;">${seq}</strong> · ${escapeHtml(r.date || '-')} · <strong>${escapeHtml(r.merchant || '사용처 미기재')}</strong></span>
+                <span style="font-weight:800;">${formatWon(r.total)}</span>
+              </div>
+              ${imgBlock}
+            </div>
           `;
         }).join('');
 
@@ -1731,7 +2014,6 @@
       window.addEventListener('afterprint', afterPrintHandler);
       window.print();
 
-      // 일부 환경에서 afterprint가 즉시 발생하지 않을 경우 대비해 안전하게 모달 제공
       setTimeout(() => {
         if (document.getElementById('modal-backdrop').classList.contains('hidden')) {
           openPostDownloadModal();
