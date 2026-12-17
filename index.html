@@ -1635,8 +1635,8 @@
 
       // 영수증 증빙철 페이지 분할 (2x2 장당 4칸 또는 2x3 장당 6칸)
       const receiptPages = [];
-      const cardHeight = layout === '2x3' ? '72mm' : '114mm';
-      const imgMaxHeight = layout === '2x3' ? '44mm' : '82mm';
+      const cardHeight = layout === '2x3' ? '76mm' : '122mm';
+      const imgMaxHeight = layout === '2x3' ? '58mm' : '102mm';
 
       for (let i = 0; i < rows.length; i += perPage) {
         const chunk = rows.slice(i, i + perPage);
@@ -1648,13 +1648,13 @@
             : `<div style="height:${imgMaxHeight};display:flex;align-items:center;justify-content:center;color:#94a3b8;font-size:10px;border:1px dashed #cbd5e1;margin-top:4px;border-radius:4px;">영수증 이미지 미첨부</div>`;
 
           return `
-            <div class="receipt-card" style="border:1px solid #94a3b8;border-radius:6px;padding:6px 8px;height:${cardHeight};box-sizing:border-box;overflow:hidden;background:#fff;">
-              <div style="display:flex;justify-content:space-between;align-items:center;font-size:10.5px;border-bottom:1px solid #e2e8f0;padding-bottom:3px;">
-                <span><strong style="color:#0f172a;">${seq}</strong> · ${escapeHtml(r.date || '-')} · <strong>${escapeHtml(r.merchant || '사용처 미기재')}</strong></span>
-                <span style="font-weight:800;">${formatWon(r.total)}</span>
-              </div>
-              ${imgBlock}
-            </div>
+            <div class="receipt-card" style="border:1px solid #94a3b8;border-radius:6px;padding:8px 10px;height:${cardHeight};box-sizing:border-box;overflow:hidden;background:#fff;">
+  <div style="display:flex;justify-content:space-between;align-items:center;font-size:10.5px;border-bottom:1px solid #e2e8f0;padding-bottom:4px;">
+    <span><strong style="color:#0f172a;">${seq}</strong> · ${escapeHtml(r.date || '-')} · <strong>${escapeHtml(r.merchant || '사용처 미기재')}</strong></span>
+    <span style="font-weight:800;">${formatWon(r.total)}</span>
+  </div>
+  ${imgBlock}
+</div>
           `;
         }).join('');
 
